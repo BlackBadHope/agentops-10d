@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentops-10d"
+version = "1.1.0"
+description = "Verification and reproducible baseline analysis toolkit for the AgentOps-10D public scientific dataset."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+  {name = "AgentOps-10D Contributors"}
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://github.com/BlackBadHope/agentops-10d"
+Repository = "https://github.com/BlackBadHope/agentops-10d"
+Dataset = "https://huggingface.co/datasets/BlackHope/agentops-10d"
+DOI = "https://doi.org/10.5281/zenodo.25316448"
+
+[tool.setuptools]
+py-modules = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

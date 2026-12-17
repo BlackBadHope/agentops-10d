@@ -1,0 +1,668 @@
+"""Fail-closed verifier for the AgentOps-10D public scientific dataset.
+
+Checks:
+1. JSON Schema structural & type validation for all 6 JSONL splits (zero-dep validator).
+2. Mathematical & domain parity invariants across all 6 splits + quota companion table.
+3. Deterministic OPSEC/PII regex & literal denylist scan (must yield LEAKS=0).
+4. Live Airlock NER v5 (http://127.0.0.1:18921/scan) verification over exported strings (must yield LEAKS=0).
+5. SHA-256 & row-count verification against DATASET_MANIFEST.json.
+
+Exit code 0 = PASS (LEAKS=0). Non-zero = FAIL (fail-closed).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import sys
+from collections import Counter, defaultdict
+from typing import Any
+
+# Ensure scripts/ is importable regardless of CWD
+_SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from anonymizer import (
+    PUBLIC_AI_VENDOR_EXACT_ALLOWLIST,
+    PUBLIC_PROSE_SPAN_ALLOWLIST,
+    check_airlock_ner_health,
+    load_private_denylist,
+    scan_strings_airlock_ner,
+    scan_text_deterministic,
+    walk_json_strings,
+)
+
+SPLIT_PAIRS: tuple[tuple[str, str], ...] = (
+    ("01_kahn_swarm_dispatch_traces.jsonl", "01_kahn_swarm_dispatch_traces.schema.json"),
+    ("02_rsi_convergence_trajectories.jsonl", "02_rsi_convergence_trajectories.schema.json"),
+    ("03_airlock_llm_arenas.jsonl", "03_airlock_llm_arenas.schema.json"),
+    ("04_mcp_ablation_and_kpn_protocols.jsonl", "04_mcp_ablation_and_kpn_protocols.schema.json"),
+    ("05_zero_vram_guardrail_telemetry.jsonl", "05_zero_vram_guardrail_telemetry.schema.json"),
+    ("06_colab_ml_factory_and_daily_ops.jsonl", "06_colab_ml_factory_and_daily_ops.schema.json"),
+)
+
+WINDOW_START_UTC = "2026-12-07T00:00:00Z"
+WINDOW_END_UTC = "2026-12-17T02:10:00Z"
+
+
+def sha256_file(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _matches_json_type(val: Any, expected: str) -> bool:
+    if expected == "null":
+        return val is None
+    if expected == "boolean":
+        return type(val) is bool
+    if expected == "integer":
+        return type(val) is int
+    if expected == "number":
+        return type(val) in (int, float)
+    if expected == "string":
+        return isinstance(val, str)
+    if expected == "array":
+        return isinstance(val, list)
+    if expected == "object":
+        return isinstance(val, dict)
+    return False
+
+
+def validate_record_against_schema(rec: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
+    """Strict zero-dependency JSON Schema validator for object records."""
+    errs: list[str] = []
+    expected_types = schema.get("type")
+    if expected_types is not None:
+        tlist = [expected_types] if isinstance(expected_types, str) else list(expected_types)
+        if not any(_matches_json_type(rec, t) for t in tlist):
+            errs.append(f"{path}: type {type(rec).__name__} not in {tlist}")
+            return errs
+
+    if rec is None:
+        return errs
+
+    if "enum" in schema and rec not in schema["enum"]:
+        errs.append(f"{path}: value {rec!r} not in enum {schema['enum']!r}")
+
+    if isinstance(rec, str):
+        if "minLength" in schema and len(rec) < int(schema["minLength"]):
+            errs.append(f"{path}: len {len(rec)} < minLength {schema['minLength']}")
+        if "pattern" in schema and re.search(schema["pattern"], rec) is None:
+            errs.append(f"{path}: {rec!r} does not match pattern {schema['pattern']!r}")
+
+    if type(rec) in (int, float):
+        if "minimum" in schema and rec < schema["minimum"]:
+            errs.append(f"{path}: {rec} < minimum {schema['minimum']}")
+        if "maximum" in schema and rec > schema["maximum"]:
+            errs.append(f"{path}: {rec} > maximum {schema['maximum']}")
+
+    if isinstance(rec, list) and "items" in schema:
+        item_schema = schema["items"]
+        for i, item in enumerate(rec):
+            errs.extend(validate_record_against_schema(item, item_schema, f"{path}[{i}]"))
+
+    if isinstance(rec, dict):
+        props = schema.get("properties") or {}
+        req = schema.get("required") or []
+        for k in req:
+            if k not in rec:
+                errs.append(f"{path}: missing required key {k!r}")
+        if schema.get("additionalProperties") is False:
+            extra = set(rec.keys()) - set(props.keys())
+            if extra:
+                errs.append(f"{path}: unexpected additional properties {sorted(extra)}")
+        for k, v in rec.items():
+            if k in props:
+                errs.extend(validate_record_against_schema(v, props[k], f"{path}.{k}"))
+
+    return errs
+
+
+def verify_dataset(
+    dataset_root: pathlib.Path,
+    *,
+    ner_url: str = "http://127.0.0.1:18921",
+    require_ner: bool = True,
+    check_manifest: bool = True,
+    check_docs: bool = True,
+    check_repo_files: bool = True,
+    denylist_path: pathlib.Path | None = None,
+) -> dict[str, Any]:
+    """Run all verification gates on dataset_root and return structured audit report."""
+    dataset_root = dataset_root.resolve()
+    data_dir = dataset_root / "data"
+    schemas_dir = dataset_root / "schemas"
+    private_config = load_private_denylist(denylist_path)
+
+    report: dict[str, Any] = {
+        "dataset_root": str(dataset_root),
+        "schema_errors": [],
+        "parity_errors": [],
+        "deterministic_leaks": [],
+        "repo_files_scanned": 0,
+        "ner_scan": None,
+        "manifest_errors": [],
+        "split_row_counts": {},
+        "leaks_total": 0,
+        "verdict": "FAIL",
+    }
+
+    all_exported_strings: set[str] = set()
+    doc_exported_strings: set[str] = set()
+    schema_vocab: set[str] = set()
+    dirty_splits: set[str] = set()
+    split_records: dict[str, list[dict[str, Any]]] = {}
+
+    # 1. Validate all 6 splits against their JSON schemas + collect strings + deterministic leak scan
+    for data_name, schema_name in SPLIT_PAIRS:
+        schema_vocab.add(data_name)
+        schema_vocab.add(schema_name)
+        dp = data_dir / data_name
+        sp = schemas_dir / schema_name
+        if not dp.exists():
+            report["schema_errors"].append(f"Missing data split: {data_name}")
+            continue
+        if not sp.exists():
+            report["schema_errors"].append(f"Missing schema: {schema_name}")
+            continue
+
+        schema = json.loads(sp.read_text(encoding="utf-8"))
+        for prop_name, prop_def in (schema.get("properties") or {}).items():
+            schema_vocab.add(str(prop_name))
+            if isinstance(prop_def, dict):
+                for ev in prop_def.get("enum") or []:
+                    if isinstance(ev, str):
+                        schema_vocab.add(ev)
+        # Scan schema text deterministically AND include human-readable title/description in live NER
+        for jpath, sval in walk_json_strings(schema, schema_name):
+            if jpath.endswith((".title", ".description")):
+                doc_exported_strings.add(sval)
+            for lk in scan_text_deterministic(sval, allow_cyrillic=False, private_config=private_config):
+                report["deterministic_leaks"].append({"file": schema_name, "path": jpath, **lk})
+
+        rows: list[dict[str, Any]] = []
+        seen_ids: set[str] = set()
+        with dp.open("r", encoding="utf-8") as f:
+            for lineno, line in enumerate(f, 1):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    dirty_splits.add(data_name)
+                    if len(report["schema_errors"]) < 50:
+                        report["schema_errors"].append(f"{data_name}:{lineno}: invalid JSON ({exc})")
+                    continue
+                if not isinstance(rec, dict):
+                    dirty_splits.add(data_name)
+                    if len(report["schema_errors"]) < 50:
+                        report["schema_errors"].append(f"{data_name}:{lineno}: row is not a JSON object")
+                    continue
+                rows.append(rec)
+                rid = str(rec.get("record_id") or "")
+                if rid in seen_ids:
+                    report["parity_errors"].append(f"{data_name}:{lineno}: duplicate record_id {rid!r}")
+                seen_ids.add(rid)
+
+                serrs = validate_record_against_schema(rec, schema)
+                if serrs:
+                    dirty_splits.add(data_name)
+                    if len(report["schema_errors"]) < 50:
+                        for e in serrs[:5]:
+                            report["schema_errors"].append(f"{data_name}:{lineno}: {e}")
+
+                for jpath, sval in walk_json_strings(rec, f"{data_name}:{lineno}"):
+                    if not jpath.endswith("@key"):
+                        all_exported_strings.add(sval)
+                    for lk in scan_text_deterministic(sval, allow_cyrillic=False, private_config=private_config):
+                        if len(report["deterministic_leaks"]) < 100:
+                            report["deterministic_leaks"].append({"file": data_name, "line": lineno, "path": jpath, **lk})
+
+        report["split_row_counts"][data_name] = len(rows)
+        split_records[data_name] = rows
+        if len(rows) == 0:
+            report["parity_errors"].append(f"{data_name}: split has 0 rows")
+
+    # Scan companion quota JSON if present
+    quota_path = data_dir / "01b_quota_boundary_observations.json"
+    if quota_path.exists():
+        try:
+            qobj = json.loads(quota_path.read_text(encoding="utf-8"))
+            for jpath, sval in walk_json_strings(qobj, quota_path.name):
+                if not jpath.endswith("@key"):
+                    all_exported_strings.add(sval)
+                for lk in scan_text_deterministic(sval, allow_cyrillic=False, private_config=private_config):
+                    report["deterministic_leaks"].append({"file": quota_path.name, "path": jpath, **lk})
+        except Exception as exc:
+            report["schema_errors"].append(f"01b_quota_boundary_observations.json: invalid JSON ({exc})")
+    else:
+        report["parity_errors"].append("Missing companion table: data/01b_quota_boundary_observations.json")
+
+    # 2. Mathematical & Domain Parity Invariants (guarded against malformed rows so doc/manifest/NER gates always run)
+    def _split_schema_clean(split_file: str) -> bool:
+        return split_file not in dirty_splits
+
+    # Split 01
+    s01 = split_records.get("01_kahn_swarm_dispatch_traces.jsonl", [])
+    if s01 and _split_schema_clean("01_kahn_swarm_dispatch_traces.jsonl"):
+        for r in s01:
+            utc_v = r.get("utc")
+            if not isinstance(utc_v, str) or not (WINDOW_START_UTC <= utc_v <= WINDOW_END_UTC):
+                report["parity_errors"].append(f"s01 out of window: {r.get('record_id')} utc={utc_v}")
+                break
+            if r.get("day_utc") != utc_v[:10]:
+                report["parity_errors"].append(f"s01 day_utc mismatch: {r.get('record_id')}")
+                break
+            if r.get("run_ok_workers", 0) > r.get("run_total_workers", 0):
+                report["parity_errors"].append(f"s01 run_ok_workers > run_total_workers: {r.get('record_id')}")
+                break
+            ng_s = r.get("non_gen_wait_s")
+            res_s = r.get("residual_wait_s")
+            if ng_s is not None and res_s is not None and res_s > ng_s + 1e-3:
+                report["parity_errors"].append(f"s01 residual_wait_s > non_gen_wait_s: {r.get('record_id')}")
+                break
+
+    # Split 02
+    s02 = split_records.get("02_rsi_convergence_trajectories.jsonl", [])
+    if s02 and _split_schema_clean("02_rsi_convergence_trajectories.jsonl"):
+        cum_p0 = sum(int(r.get("open_p0", 0)) for r in s02)
+        peaks_by_run: dict[str, int] = {}
+        for r in s02:
+            if r["run_peak_p0"] < r["open_p0"] or r["run_peak_p1"] < r["open_p1"] or r["run_peak_p2"] < r["open_p2"]:
+                report["parity_errors"].append(f"s02 peak < open: {r.get('record_id')}")
+                break
+            if r["defect_fingerprint_count"] != len(r["defect_fingerprint_hashes"]):
+                report["parity_errors"].append(f"s02 defect_fingerprint_count mismatch: {r.get('record_id')}")
+                break
+            if r["is_final_observed_wave"] and r.get("censoring_kind") is None:
+                report["parity_errors"].append(f"s02 final wave missing censoring_kind: {r.get('record_id')}")
+                break
+            if (not r["is_final_observed_wave"]) and r.get("censoring_kind") is not None:
+                report["parity_errors"].append(f"s02 non-final wave has censoring_kind: {r.get('record_id')}")
+                break
+            peaks_by_run[r["run_hash"]] = max(peaks_by_run.get(r["run_hash"], 0), r["run_peak_p0"])
+        if sum(peaks_by_run.values()) > cum_p0:
+            report["parity_errors"].append("s02 sum(unique run peak P0) exceeds cumulative wave P0")
+
+    # Split 03
+    s03 = split_records.get("03_airlock_llm_arenas.jsonl", [])
+    if s03 and _split_schema_clean("03_airlock_llm_arenas.jsonl"):
+        seen_fams_lower: dict[str, str] = {}
+        for r in s03:
+            if r.get("airlock_zero_leak_verified") and r.get("airlock_leak_violations") != 0:
+                report["parity_errors"].append(f"s03 certified row has leak_violations != 0: {r.get('record_id')}")
+                break
+            fam = str(r.get("model_family") or "")
+            fl = fam.lower()
+            if fl in seen_fams_lower and seen_fams_lower[fl] != fam:
+                report["parity_errors"].append(f"s03 case-duplicate model_family: {seen_fams_lower[fl]!r} vs {fam!r}")
+                break
+            seen_fams_lower[fl] = fam
+
+    # Split 04
+    s04 = split_records.get("04_mcp_ablation_and_kpn_protocols.jsonl", [])
+    if s04 and _split_schema_clean("04_mcp_ablation_and_kpn_protocols.jsonl"):
+        exps = Counter(r.get("experiment") for r in s04)
+        for req_exp in ("mcp_ablation_2x2", "kpn_protocol_a_live", "kpn_protocol_b_live", "dual_ks_50w_loadtest", "integrity_x1000_api"):
+            if exps[req_exp] == 0:
+                report["parity_errors"].append(f"s04 missing experiment rows: {req_exp}")
+
+    # Split 05
+    s05 = split_records.get("05_zero_vram_guardrail_telemetry.jsonl", [])
+    if s05 and _split_schema_clean("05_zero_vram_guardrail_telemetry.jsonl"):
+        svcs = Counter(r.get("guardrail_service") for r in s05)
+        for req_svc in ("safety_alert_triage_onnx", "swarm_supervisor_audit", "admission_tier2_shadow", "pantheon_bayesian_feedback"):
+            if svcs[req_svc] == 0:
+                report["parity_errors"].append(f"s05 missing guardrail_service rows: {req_svc}")
+        for r in s05:
+            if not (WINDOW_START_UTC <= r["utc"] <= WINDOW_END_UTC):
+                report["parity_errors"].append(f"s05 out of 10d window: {r.get('record_id')} utc={r['utc']}")
+                break
+            if r["guardrail_service"] == "safety_alert_triage_onnx":
+                pred_p = r["predicted_priority"]
+                rule_p = r["rule_priority"]
+                expected_agree = None if (pred_p == "UNKNOWN" or rule_p == "UNKNOWN") else (pred_p == rule_p)
+                if r["rule_agreement"] is not expected_agree:
+                    report["parity_errors"].append(f"s05 rule_agreement mismatch: {r.get('record_id')}")
+                    break
+
+    # Check Split 05 temporal coarsening invariant for safety_alert_triage_onnx
+    if s05 and _split_schema_clean("05_zero_vram_guardrail_telemetry.jsonl"):
+        for r in s05:
+            if r["guardrail_service"] == "safety_alert_triage_onnx":
+                if r.get("timestamp_resolution") != "hour_bucket_anonymized" or not r["utc"].endswith(":00:00Z"):
+                    report["parity_errors"].append(f"s05 safety triage timestamp not hour-coarsened: {r.get('record_id')}")
+                    break
+
+    # Split 06
+    s06 = split_records.get("06_colab_ml_factory_and_daily_ops.jsonl", [])
+    if s06 and _split_schema_clean("06_colab_ml_factory_and_daily_ops.jsonl"):
+        kinds = Counter(r.get("record_kind") for r in s06)
+        if kinds["colab_gpu_job"] == 0 or kinds["daily_ops_rollup"] == 0:
+            report["parity_errors"].append(f"s06 missing record_kind: {dict(kinds)}")
+
+    # 3. Scan docs deterministically AND include ALL English public doc lines (including code spans/blocks)
+    # in live NER scan, masking ONLY exact closed-vocab schema/filename tokens inside backticks.
+    if check_docs:
+        safe_code_tokens = (
+            schema_vocab
+            | PUBLIC_AI_VENDOR_EXACT_ALLOWLIST
+            | {f"data/{dn}" for dn, _ in SPLIT_PAIRS}
+            | {f"schemas/{sn}" for _, sn in SPLIT_PAIRS}
+            | {
+                "data/*.jsonl",
+                "data/*.json",
+                "schemas/*.schema.json",
+                "scripts/*.py",
+                "tests/*.py",
+                "scripts/anonymizer.py",
+                "scripts/build_dataset.py",
+                "scripts/verify_dataset.py",
+                "scripts/quickstart_analysis.py",
+                "tests/test_dataset_suite.py",
+                "DATASET_MANIFEST.json",
+                "README.md",
+                "LICENSE",
+                "LICENSE-DATA",
+                "LICENSE-CODE",
+                "CITATION.cff",
+                "pyproject.toml",
+                "data/01b_quota_boundary_observations.json",
+                "01b_quota_boundary_observations.json",
+                "verdict_or_mode=\"shadow_v3\"",
+                "timestamp_resolution=\"hour_bucket_anonymized\"",
+                "onnx_prio=null",
+                "onnx_action",
+                "open_p0/p1/p2",
+                "run_peak_p0/p1/p2",
+                "is_right_censored: true",
+                "prio_imputed_from_action: true",
+                "extra_usage=false",
+                "SATURATED_PASS / total_runs",
+                "dfp_*",
+                "msg_*",
+                "job_*",
+                "rt_*",
+                "20x",
+                "192",
+                "402",
+                "kahn_swarm_dispatch_traces",
+                "rsi_convergence_trajectories",
+                "airlock_llm_arenas",
+                "mcp_ablation_and_kpn_protocols",
+                "zero_vram_guardrail_telemetry",
+                "colab_ml_factory_and_daily_ops",
+                "BlackHope/agentops-10d",
+                "BlackBadHope/agentops-10d",
+                "10.5281/zenodo.25316448",
+                "https://doi.org/10.5281/zenodo.25316448",
+                "non_gen_wait_s = elapsed_s - gen_s",
+                "non_gen_wait_frac = (elapsed_s - gen_s) / elapsed_s",
+                "residual_wait_s = max(0, elapsed_s - gen_s - pacer_wait_s)",
+                "airlock_leak_violations == 0",
+                "len(flags)",
+                "PANTHEON",
+            }
+        )
+
+        def _mask_safe_backtick(m: re.Match[str]) -> str:
+            inner = m.group(1)
+            if inner in safe_code_tokens:
+                return "CODE_TOKEN"
+            return inner
+
+        for doc_name in ("README.md", "LICENSE", "LICENSE-DATA", "LICENSE-CODE", "CITATION.cff", "pyproject.toml"):
+            doc_p = dataset_root / doc_name
+            if doc_p.exists():
+                txt = doc_p.read_text(encoding="utf-8", errors="replace")
+                for lk in scan_text_deterministic(
+                    txt,
+                    allow_cyrillic=False,
+                    allow_loopback_url=True,
+                    private_config=private_config,
+                ):
+                    report["deterministic_leaks"].append({"file": doc_name, "path": "doc", **lk})
+                if doc_name in ("README.md", "LICENSE"):
+                    masked = re.sub(r"`([^`\n]+)`", _mask_safe_backtick, txt)
+                    for line_str in masked.splitlines():
+                        stripped = line_str.strip()
+                        if not stripped or stripped.startswith(
+                            ("```", "---", "path:", "config_name:", "data_files:", "- config_name:", "- split:")
+                        ):
+                            continue
+                        if stripped.startswith(("python scripts/", "@dataset{", "}", "from datasets import", "ds = load_dataset", "doi          =")):
+                            continue
+                        doc_exported_strings.add(stripped)
+        playbook = dataset_root / "PUBLICATION_PLAYBOOK_RU.md"
+        if playbook.exists():
+            txt = playbook.read_text(encoding="utf-8", errors="replace")
+            for lk in scan_text_deterministic(
+                txt,
+                allow_cyrillic=True,
+                allow_loopback_url=True,
+                private_config=private_config,
+            ):
+                report["deterministic_leaks"].append({"file": "PUBLICATION_PLAYBOOK_RU.md", "path": "markdown", **lk})
+
+    # 3B. Full-repo deterministic OPSEC/PII scan across EVERY text file in scripts/, tests/, .github/**, and root
+    if check_repo_files:
+        skip_dirs = {".git", "__pycache__", ".pytest_cache", ".venv", "venv", "node_modules"}
+        already_scanned = {
+            *(f"data/{dn}" for dn, _ in SPLIT_PAIRS),
+            "data/01b_quota_boundary_observations.json",
+            *(f"schemas/{sn}" for _, sn in SPLIT_PAIRS),
+            "DATASET_MANIFEST.json",
+            "README.md",
+            "LICENSE",
+            "LICENSE-DATA",
+            "LICENSE-CODE",
+            "CITATION.cff",
+            "pyproject.toml",
+            "PUBLICATION_PLAYBOOK_RU.md",
+        }
+        for fp in sorted(dataset_root.rglob("*")):
+            if not fp.is_file():
+                continue
+            if any(part in skip_dirs or part.endswith(".egg-info") for part in fp.relative_to(dataset_root).parts):
+                continue
+            if fp.suffix.lower() in {".pyc", ".pyo", ".png", ".jpg", ".jpeg", ".gz", ".tar", ".zip", ".onnx", ".db"}:
+                continue
+            rel = str(fp.relative_to(dataset_root)).replace("\\", "/")
+            report["repo_files_scanned"] += 1
+            if rel in already_scanned:
+                continue
+            txt = fp.read_text(encoding="utf-8", errors="replace")
+            is_ci = rel.startswith(".github/")
+            for lineno, line_txt in enumerate(txt.splitlines(), 1):
+                for lk in scan_text_deterministic(
+                    line_txt,
+                    allow_cyrillic=False,
+                    allow_loopback_url=True,
+                    allow_ci_action_ref=is_ci,
+                    private_config=private_config,
+                ):
+                    if len(report["deterministic_leaks"]) < 100:
+                        report["deterministic_leaks"].append({"file": rel, "line": lineno, "path": "repo_text", **lk})
+
+    # 4. Manifest verification (with path-traversal containment + completeness enforcement)
+    if check_manifest:
+        mpath = dataset_root / "DATASET_MANIFEST.json"
+        if not mpath.exists():
+            report["manifest_errors"].append("Missing DATASET_MANIFEST.json")
+        else:
+            try:
+                mobj = json.loads(mpath.read_text(encoding="utf-8"))
+                files_map = mobj.get("files") or {}
+                if isinstance(files_map, dict):
+                    for rel_k in files_map:
+                        schema_vocab.add(str(rel_k))
+                for jpath, sval in walk_json_strings(mobj, "DATASET_MANIFEST.json"):
+                    if not jpath.endswith("@key"):
+                        all_exported_strings.add(sval)
+                    for lk in scan_text_deterministic(sval, allow_cyrillic=False, private_config=private_config):
+                        report["deterministic_leaks"].append({"file": "DATASET_MANIFEST.json", "path": jpath, **lk})
+                if not isinstance(files_map, dict) or not files_map:
+                    report["manifest_errors"].append("DATASET_MANIFEST.json has empty or invalid 'files' map")
+                else:
+                    # Enforce completeness: all required splits, companion quota table, and schemas MUST be listed
+                    required_manifest_keys = (
+                        [f"data/{dn}" for dn, _ in SPLIT_PAIRS]
+                        + ["data/01b_quota_boundary_observations.json"]
+                        + [f"schemas/{sn}" for _, sn in SPLIT_PAIRS]
+                    )
+                    if check_docs and (dataset_root / "README.md").exists():
+                        required_manifest_keys.append("README.md")
+                    for req_k in required_manifest_keys:
+                        if req_k not in files_map:
+                            report["manifest_errors"].append(f"Manifest missing required file entry: {req_k}")
+
+                    # Verify manifest split_row_counts & total_rows_across_6_splits match disk exactly
+                    m_counts = mobj.get("split_row_counts")
+                    if not isinstance(m_counts, dict) or m_counts != report["split_row_counts"]:
+                        report["manifest_errors"].append(
+                            f"Manifest split_row_counts mismatch: manifest={m_counts} actual={report['split_row_counts']}"
+                        )
+                    if mobj.get("total_rows_across_6_splits") != sum(report["split_row_counts"].values()):
+                        report["manifest_errors"].append(
+                            f"Manifest total_rows_across_6_splits mismatch: manifest={mobj.get('total_rows_across_6_splits')} actual={sum(report['split_row_counts'].values())}"
+                        )
+
+                    for rel, meta in files_map.items():
+                        rel_str = str(rel)
+                        rel_path = pathlib.Path(rel_str)
+                        if rel_path.is_absolute() or ".." in rel_path.parts or rel_str.startswith(("/", "\\")):
+                            report["manifest_errors"].append(f"Manifest path traversal rejected: {rel_str!r}")
+                            continue
+                        fp = (dataset_root / rel_path).resolve()
+                        if not fp.is_relative_to(dataset_root):
+                            report["manifest_errors"].append(f"Manifest path escapes dataset_root: {rel_str!r}")
+                            continue
+                        if not fp.is_file():
+                            report["manifest_errors"].append(f"Manifest file missing on disk: {rel_str}")
+                            continue
+                        actual_sha = sha256_file(fp)
+                        if actual_sha != meta.get("sha256"):
+                            report["manifest_errors"].append(f"SHA-256 mismatch for {rel_str}: expected {meta.get('sha256')} got {actual_sha}")
+                        if rel_str.startswith("data/") and rel_str.endswith(".jsonl"):
+                            expected_rows = meta.get("rows")
+                            actual_rows = report["split_row_counts"].get(pathlib.Path(rel_str).name)
+                            if expected_rows != actual_rows:
+                                report["manifest_errors"].append(f"Row count mismatch for {rel_str}: manifest={expected_rows} actual={actual_rows}")
+            except Exception as exc:
+                report["manifest_errors"].append(f"Manifest parse error: {exc}")
+
+    # 5. Live Airlock NER v5 verification (:18921/scan)
+    if require_ner:
+        try:
+            health = check_airlock_ner_health(ner_url)
+            if not (health.get("ok") and health.get("ready")):
+                report["parity_errors"].append(f"Airlock NER not ready at {ner_url}: {health}")
+            else:
+                data_ner = scan_strings_airlock_ner(
+                    sorted(all_exported_strings),
+                    base_url=ner_url,
+                    schema_vocab=frozenset(schema_vocab),
+                    prose_span_allowlist=frozenset(),
+                )
+                doc_only = sorted(doc_exported_strings - all_exported_strings)
+                if doc_only:
+                    doc_ner = scan_strings_airlock_ner(
+                        doc_only,
+                        base_url=ner_url,
+                        schema_vocab=frozenset(schema_vocab),
+                        prose_span_allowlist=PUBLIC_PROSE_SPAN_ALLOWLIST,
+                    )
+                    combined_findings = list(data_ner["findings"]) + list(doc_ner["findings"])
+                    ner_res = {
+                        "base_url": ner_url,
+                        "unique_candidates_total": data_ner["unique_candidates_total"] + doc_ner["unique_candidates_total"],
+                        "strings_scanned_non_trivial": data_ner["strings_scanned_non_trivial"] + doc_ner["strings_scanned_non_trivial"],
+                        "batches_scanned": data_ner["batches_scanned"] + doc_ner["batches_scanned"],
+                        "findings_count": data_ner["findings_count"] + doc_ner["findings_count"],
+                        "findings": combined_findings[:50],
+                    }
+                else:
+                    ner_res = data_ner
+                ner_res["model_version"] = health.get("model_version")
+                report["ner_scan"] = ner_res
+        except Exception as exc:
+            report["parity_errors"].append(f"Airlock NER unreachable at {ner_url} (fail-closed): {exc}")
+    else:
+        report["ner_scan"] = {"skipped": True, "reason": "require_ner=False (offline test mode)"}
+
+    ner_leaks = int((report.get("ner_scan") or {}).get("findings_count") or 0)
+    det_leaks = len(report["deterministic_leaks"])
+    report["leaks_total"] = det_leaks + ner_leaks
+
+    all_clean = (
+        len(report["schema_errors"]) == 0
+        and len(report["parity_errors"]) == 0
+        and len(report["manifest_errors"]) == 0
+        and report["leaks_total"] == 0
+    )
+    report["verdict"] = "PASS" if all_clean else "FAIL"
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Verify AgentOps-10D public scientific dataset (fail-closed).")
+    parser.add_argument(
+        "--dataset-root",
+        type=pathlib.Path,
+        default=pathlib.Path(__file__).resolve().parent.parent,
+        help="Root directory of the AgentOps-10D dataset package.",
+    )
+    parser.add_argument("--ner-url", default="http://127.0.0.1:18921", help="Airlock NER v5 base URL.")
+    parser.add_argument(
+        "--denylist",
+        type=pathlib.Path,
+        default=None,
+        help="Optional local-only private denylist JSON (or set AGENTOPS_PRIVATE_DENYLIST_PATH).",
+    )
+    parser.add_argument(
+        "--skip-ner-offline-only",
+        action="store_true",
+        help="Skip live Airlock NER call (ONLY for offline synthetic negative unit tests).",
+    )
+    parser.add_argument("--skip-manifest", action="store_true", help="Skip DATASET_MANIFEST.json check.")
+    parser.add_argument("--skip-repo-files", action="store_true", help="Skip full-repo code/test/CI deterministic OPSEC scan.")
+    parser.add_argument("--json", action="store_true", help="Print full JSON report.")
+    args = parser.parse_args(argv)
+
+    rep = verify_dataset(
+        args.dataset_root,
+        ner_url=args.ner_url,
+        require_ner=not args.skip_ner_offline_only,
+        check_manifest=not args.skip_manifest,
+        check_repo_files=not args.skip_repo_files,
+        denylist_path=args.denylist,
+    )
+    if args.json:
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+    else:
+        print(
+            f"VERDICT={rep['verdict']} LEAKS={rep['leaks_total']} "
+            f"(det={len(rep['deterministic_leaks'])}, ner={(rep.get('ner_scan') or {}).get('findings_count', 'skipped')}) "
+            f"schema_errs={len(rep['schema_errors'])} parity_errs={len(rep['parity_errors'])} "
+            f"manifest_errs={len(rep['manifest_errors'])}"
+        )
+        for k, v in sorted(rep["split_row_counts"].items()):
+            print(f"  {k}: {v} rows")
+        if rep["verdict"] != "PASS":
+            for sec in ("schema_errors", "parity_errors", "manifest_errors", "deterministic_leaks"):
+                if rep[sec]:
+                    print(f"  [{sec}] {rep[sec][:5]}")
+            if (rep.get("ner_scan") or {}).get("findings"):
+                print(f"  [ner_findings] {rep['ner_scan']['findings'][:5]}")
+    return 0 if rep["verdict"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

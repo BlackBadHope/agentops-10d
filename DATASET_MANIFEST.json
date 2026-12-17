@@ -1,0 +1,131 @@
+{
+  "schema": "agentops-10d.manifest.v1",
+  "dataset_name": "AgentOps-10D",
+  "version": "1.1.0",
+  "window_utc": {
+    "start": "2026-12-07T00:00:00Z",
+    "end": "2026-12-17T02:10:00Z",
+    "days": 10
+  },
+  "built_utc": "2026-12-17T06:45:38Z",
+  "pseudonymization": {
+    "algorithm": "HMAC-SHA256-domain-separated",
+    "salt_commitment_sha256_16": "8718ff2daf35732d",
+    "salt_published": false
+  },
+  "license_data": "CC-BY-4.0",
+  "license_code": "Apache-2.0",
+  "total_rows_across_6_splits": 30918,
+  "split_row_counts": {
+    "01_kahn_swarm_dispatch_traces.jsonl": 5506,
+    "02_rsi_convergence_trajectories.jsonl": 433,
+    "03_airlock_llm_arenas.jsonl": 718,
+    "04_mcp_ablation_and_kpn_protocols.jsonl": 2424,
+    "05_zero_vram_guardrail_telemetry.jsonl": 21711,
+    "06_colab_ml_factory_and_daily_ops.jsonl": 126
+  },
+  "files": {
+    "CITATION.cff": {
+      "bytes": 743,
+      "sha256": "e2d36b5db832e56a13324cdd61f03c4cf62942941bf2c863bace74b83fbe22b1"
+    },
+    "LICENSE": {
+      "bytes": 863,
+      "sha256": "96531567956d44e05a30ead4ac23372be6145ab78dfc8e0c7aec3c3b0bfe3c01"
+    },
+    "LICENSE-CODE": {
+      "bytes": 7447,
+      "sha256": "4bdbfbebd7b5919ccea27de641994e357c6b9cc60d5d53877a11baae80d8067a"
+    },
+    "LICENSE-DATA": {
+      "bytes": 1458,
+      "sha256": "51e009f50404d91aa3277678be2ad05e01c4a82b470b2681cdbabf8d3ab1c540"
+    },
+    "README.md": {
+      "bytes": 18196,
+      "sha256": "9c54297ffe64b402314de972199750075f01414bbf6ce05173b47483fe613b0c"
+    },
+    "data/01_kahn_swarm_dispatch_traces.jsonl": {
+      "bytes": 3757479,
+      "sha256": "deb718374d3e3cd538bb0f8e46e2d14d5f5770925b905850c24cd08907ee4aa6",
+      "rows": 5506
+    },
+    "data/01b_quota_boundary_observations.json": {
+      "bytes": 2221,
+      "sha256": "efed6661c5d392d8bc751e108dd51e212a8d81e3026cf33e1980614c9a82fda2"
+    },
+    "data/02_rsi_convergence_trajectories.jsonl": {
+      "bytes": 320104,
+      "sha256": "9e589a32a714ffe1d022479cba9a2cf2ef400ba39fb1ee38a32ed77ddf727cd1",
+      "rows": 433
+    },
+    "data/03_airlock_llm_arenas.jsonl": {
+      "bytes": 379332,
+      "sha256": "6b7fbf57c2a464f2331ac09c52d3c4950cef6a6c1b02c74b9b8286194df485a5",
+      "rows": 718
+    },
+    "data/04_mcp_ablation_and_kpn_protocols.jsonl": {
+      "bytes": 1354385,
+      "sha256": "427a50ada3cd9ee05662053d05edda571ca9bf5eec3d5bcc550499096d225b6f",
+      "rows": 2424
+    },
+    "data/05_zero_vram_guardrail_telemetry.jsonl": {
+      "bytes": 13016760,
+      "sha256": "ce8d6c371826266e3d7fd7681ad5ce6c86040866f4c377363893ed24a15dd867",
+      "rows": 21711
+    },
+    "data/06_colab_ml_factory_and_daily_ops.jsonl": {
+      "bytes": 72909,
+      "sha256": "349eb28e6942c1a408eddf77e61319c41bd3f992a75e4f8968945b71dd089447",
+      "rows": 126
+    },
+    "pyproject.toml": {
+      "bytes": 795,
+      "sha256": "1d6c460b1c9ade9b4cb0bbfafcff3f4be3e77b5aaad7899d55a8a814dce9e95c"
+    },
+    "schemas/01_kahn_swarm_dispatch_traces.schema.json": {
+      "bytes": 3021,
+      "sha256": "651ee854af3cd03eac8326c6ff7520f60dc829103f977e5ae2f561e3f05ab01d"
+    },
+    "schemas/02_rsi_convergence_trajectories.schema.json": {
+      "bytes": 3068,
+      "sha256": "42da122c222bcdefe941b7fcc198716700a33588ad2f55606f598321284b85b2"
+    },
+    "schemas/03_airlock_llm_arenas.schema.json": {
+      "bytes": 2306,
+      "sha256": "abcd227dbb8eb1ef1174daa19dd6a6330766c14247bb3019fa0cb076b724dda7"
+    },
+    "schemas/04_mcp_ablation_and_kpn_protocols.schema.json": {
+      "bytes": 2708,
+      "sha256": "13c5932bbc70a0a04dad20ffbda560838efa403b429a991fc36fb93f29f69c60"
+    },
+    "schemas/05_zero_vram_guardrail_telemetry.schema.json": {
+      "bytes": 2495,
+      "sha256": "b03209adf54a4d5e095c48bc615e3e529759b9517aaa917a1dc372c6825a2ba0"
+    },
+    "schemas/06_colab_ml_factory_and_daily_ops.schema.json": {
+      "bytes": 2587,
+      "sha256": "bc2e6adaa19a21eb320d7e8c6882f9b2f826a76b99c930b5946767d780607487"
+    },
+    "scripts/anonymizer.py": {
+      "bytes": 21847,
+      "sha256": "f77f56832151020da121cb32c1352ffc9e4521dd6ac4ee71c974159a38af964b"
+    },
+    "scripts/build_dataset.py": {
+      "bytes": 65963,
+      "sha256": "5d8007f5120c7e458eae275911689a2dfb1bf06e16c0efaea743815631b64e1e"
+    },
+    "scripts/quickstart_analysis.py": {
+      "bytes": 18150,
+      "sha256": "2264738212113ace0060b9c7dd0ea31e1481fa356d99d9a60e5d0448b9be3841"
+    },
+    "scripts/verify_dataset.py": {
+      "bytes": 32647,
+      "sha256": "ab61ee5eabae85a7a9943c4e43b9c0da9a2727df574f98c219547d6be143aee9"
+    },
+    "tests/test_dataset_suite.py": {
+      "bytes": 14010,
+      "sha256": "08021d82a1bc53bba311661222a12f588d2d9595415f6dc8598bc58b9c1fc4b9"
+    }
+  }
+}

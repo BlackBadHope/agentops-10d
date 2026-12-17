@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "AgentOps-10D: Ten-Day Production Telemetry of Multi-Agent Swarm Orchestration, Blind Adversarial Verification, and Zero-VRAM Guardrails"
+message: "If you use AgentOps-10D or its verification/baseline scripts in academic or engineering work, please cite this dataset."
+type: dataset
+version: "1.1.0"
+date-released: "2026-12-17"
+doi: "10.5281/zenodo.25316448"
+license: CC-BY-4.0
+repository-code: "https://github.com/BlackBadHope/agentops-10d"
+url: "https://huggingface.co/datasets/BlackHope/agentops-10d"
+authors:
+  - name: "AgentOps-10D Contributors"
+keywords:
+  - agentops
+  - multi-agent-systems
+  - llm-orchestration
+  - adversarial-verification
+  - privacy-airlock
+  - mcp-ablation
+  - zero-vram-ml
+  - telemetry

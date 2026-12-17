@@ -1,0 +1,177 @@
+---
+pretty_name: "AgentOps-10D: Ten-Day Production Telemetry of Multi-Agent Swarm Orchestration, Blind Adversarial Verification, and Zero-VRAM Guardrails"
+license: cc-by-4.0
+task_categories:
+  - tabular-classification
+  - tabular-regression
+  - time-series-forecasting
+  - other
+tags:
+  - agentops
+  - multi-agent-systems
+  - llm-orchestration
+  - red-teaming
+  - adversarial-verification
+  - privacy-airlock
+  - mcp-ablation
+  - zero-vram-ml
+  - telemetry
+  - neurips-datasets-benchmarks
+size_categories:
+  - 10K<n<100K
+language:
+  - en
+configs:
+  - config_name: kahn_swarm_dispatch_traces
+    data_files:
+      - split: train
+        path: "data/01_kahn_swarm_dispatch_traces.jsonl"
+  - config_name: rsi_convergence_trajectories
+    data_files:
+      - split: train
+        path: "data/02_rsi_convergence_trajectories.jsonl"
+  - config_name: airlock_llm_arenas
+    data_files:
+      - split: train
+        path: "data/03_airlock_llm_arenas.jsonl"
+  - config_name: mcp_ablation_and_kpn_protocols
+    data_files:
+      - split: train
+        path: "data/04_mcp_ablation_and_kpn_protocols.jsonl"
+  - config_name: zero_vram_guardrail_telemetry
+    data_files:
+      - split: train
+        path: "data/05_zero_vram_guardrail_telemetry.jsonl"
+  - config_name: colab_ml_factory_and_daily_ops
+    data_files:
+      - split: train
+        path: "data/06_colab_ml_factory_and_daily_ops.jsonl"
+---
+
+# AgentOps-10D
+
+**AgentOps-10D** (`v1.1.0`) is a public, zero-mock, privacy-verified scientific dataset capturing **10 consecutive days** (`2026-12-07T00:00:00Z` through `2026-12-17T02:10:00Z`) of real production multi-agent LLM orchestration, blind adversarial Red-Team convergence, privacy-airlock model arenas, Model Context Protocol (MCP) 2x2 ablations, zero-VRAM local ML guardrails, and cloud GPU model-factory training operations.
+
+All **30,918 records** across **6 schema-validated JSONL splits** are cryptographically pseudonymized (domain-separated HMAC-SHA256 with an unpublished release salt) and verified to **`LEAKS=0`** across the **entire repository** (data, schemas, scripts, tests, documentation, and CI workflows) by both a deterministic OPSEC/PII scanner and a live neural NER model (`AirlockQATv5-MiniLM-INT8Emb`).
+
+> **Namespace & Provenance Note**: `BlackBadHope` (GitHub: [BlackBadHope/agentops-10d](https://github.com/BlackBadHope/agentops-10d)) and `BlackHope` (HuggingFace: [BlackHope/agentops-10d](https://huggingface.co/datasets/BlackHope/agentops-10d)) are the same maintainer and immutable release snapshot, anchored by Zenodo Concept DOI `10.5281/zenodo.25316448` and `DATASET_MANIFEST.json` SHA-256 digests.
+
+---
+
+## 1. Dataset Summary & Splits
+
+| Split | File | Rows | Primary Unit of Analysis | Key Empirical Signal |
+|---|---|---:|---|---|
+| **01** | `data/01_kahn_swarm_dispatch_traces.jsonl` (+ `01b_quota_boundary_observations.json`) | **5,506** | Per-worker multi-agent dispatch (`1,245` runs) | **77.6% non-generation wait** on the matched `gen_s`-logged Medor subset (`59.45h` pure gen vs `264.98h` matched elapsed; **80.1%** upper bound on `298.97h` total Medor elapsed); `154.83h` parallel wall-clock vs `520.53h` worker-elapsed sum; pre/post Dec 14 backend migration |
+| **02** | `data/02_rsi_convergence_trajectories.jsonl` | **433** | Blind Red-Team verification wave (`208` runs) | `30` `saturated_pass`, `14` `valid_halt`, `18` `window_right_censored` (<=24h before cutoff), `146` `stopped_early_incomplete` (>24h inactive); **unique run-peak defects (`146 P0 / 1,005 P1 / 837 P2`) vs naive wave-cumulative sum (`220 / 1,548 / 1,589`)** |
+| **03** | `data/03_airlock_llm_arenas.jsonl` | **718** | Multi-model eval (`358`) + Airlock wire proof (`360`) | **15 normalized model families** across 4 arena suites (`v1`/`v2`/`v3` + non-Gemini A/B); **100.0% zero-leak verification** across all `555` Airlock-instrumented rows (`195/195` eval + `360/360` wire proofs, `0` violations; `163` uninstrumented baseline evals) |
+| **04** | `data/04_mcp_ablation_and_kpn_protocols.jsonl` | **2,424** | Controlled benchmark / protocol execution | 2x2 MCP ablation (`N=12` macro cells across 3 frameworks: `00: 0.2811` -> `10: 0.6545` -> `01: 0.7793` -> `11: 0.8064`); live KPN Protocol A (`360`), Protocol B (`480`), 50-worker dual-host loadtest (`50`), X1000 API wave (`1,522`) |
+| **05** | `data/05_zero_vram_guardrail_telemetry.jsonl` | **21,711** | Local 0-VRAM guardrail / router event | Numeric/categorical ONLY (zero raw text): ONNX safety alert triage (`17,898`, **62.9% rule agreement** after action-to-priority mapping), swarm supervisor audit (`1,706`), admission tier-2 shadow (`1,198`), PANTHEON Bayesian feedback (`909`) |
+| **06** | `data/06_colab_ml_factory_and_daily_ops.jsonl` | **126** | Cloud GPU training job (`115`) + daily ops rollup (`11`) | `115` Colab Pro+ jobs (`44.57` est. CU burn, `19.31h` GPU wall-clock) + daily root (`192`) vs subagent (`402`, **67.7%**) chat split and compiled macro route count |
+
+---
+
+## 2. Quickstart & Reproducibility
+
+**External Reproducibility Scope**: `scripts/verify_dataset.py --skip-ner-offline-only`, `scripts/quickstart_analysis.py`, and offline `pytest` regression tests are **100% reproducible externally** on the published files using **Python 3.10+ stdlib only** (zero third-party runtime dependencies; `pytest>=8.0` optional for the test suite). By contrast, `scripts/build_dataset.py` (which extracts from private raw workstation telemetry using an unpublished local denylist JSON via `AGENTOPS_PRIVATE_DENYLIST_PATH`) and local `:18921` live neural NER verification are shipped as **pipeline-audit code** for methodological transparency.
+
+```bash
+# 1. Verify schemas, mathematical parity, manifest SHA-256s, and full-repo OPSEC/PII LEAKS=0
+python scripts/verify_dataset.py --skip-ner-offline-only
+
+# 2. Compute skew-robust baseline statistics (median, IQR, p95/p99, Wilson 95% CIs)
+python scripts/quickstart_analysis.py
+
+# 3. Emit full machine-readable baseline JSON
+python scripts/quickstart_analysis.py --json
+```
+
+### Load via HuggingFace Datasets
+
+```python
+from datasets import load_dataset
+ds = load_dataset("BlackHope/agentops-10d", "kahn_swarm_dispatch_traces", split="train")
+```
+(Replace `"kahn_swarm_dispatch_traces"` with any of the 6 YAML config names: `kahn_swarm_dispatch_traces`, `rsi_convergence_trajectories`, `airlock_llm_arenas`, `mcp_ablation_and_kpn_protocols`, `zero_vram_guardrail_telemetry`, `colab_ml_factory_and_daily_ops`.)
+
+### Benchmark Tasks Supported Out-of-the-Box
+1. **Multi-Agent Non-Generation Wait & Straggler Prediction (`Split 01`)**: Predict `non_gen_wait_frac`, `non_gen_wait_s`, `residual_wait_s`, and `elapsed_s` from `regime_era`, `backend_group`, `run_total_workers`, `role`, and `day_utc` without conflating missing `gen_s` (`null`) with zero.
+2. **Right-Censored Convergence Survival Modeling (`Split 02`)**: Estimate waves-to-`SATURATED_PASS` and hazard rates using `censoring_kind` (`window_right_censored` vs `stopped_early_incomplete`), `defect_velocity`, `probe_effort_units`, and `is_sharded_run` while accounting for informative dropout caveats.
+3. **Zero-VRAM Guardrail Calibration & Routing Efficiency (`Splits 04 & 05`)**: Evaluate cost-quality tradeoffs across the 2x2 MCP ablation matrix, KPN Protocol A/B topologies, and CPU-only ONNX guardrail agreement (`rule_agreement`, `prio_imputed_from_action`, `latency_ms`).
+
+---
+
+## 3. Data Dictionary & Glossary
+
+- **Kahn Process Network (KPN) Swarm**: Bounded-channel deterministic multi-agent orchestration topology where isolated worker nodes communicate strictly via structured artifacts and immutable manifests rather than shared conversational state.
+- **Medor Bus (`medor_bus`)**: Local message-bus worker offload backend routing multi-agent requests through pooled web/MCP worker slots; replaced direct browser-tab dispatch after the `2026-12-14T00:00:00Z` regime cutoff.
+- **Non-Generation Wait (`Split 01`)**: Explicit decomposition of `elapsed_s` into pure model generation (`gen_s`), explicit pacer delay (`pacer_wait_s`), total non-generation wait (`non_gen_wait_s = elapsed_s - gen_s`, `non_gen_wait_frac = (elapsed_s - gen_s) / elapsed_s`), and residual bus-queue/orchestration overhead (`residual_wait_s = max(0, elapsed_s - gen_s - pacer_wait_s)`).
+- **RSI Waves (`Split 02`)**: Recursive Self-Improvement blind adversarial Red-Team verification waves (`SATURATED_PASS`, `CONTINUE_RSI_WAVE`, `VALID_HALT`). `censoring_kind` distinguishes terminal outcomes (`saturated_pass`, `valid_halt`) from administrative window truncation (`window_right_censored`: last wave within 24h of cutoff) and earlier abandoned/superseded trajectories (`stopped_early_incomplete`: >24h inactive before cutoff).
+- **Privacy Airlock (`Split 03`)**: Fail-closed outbound PII/secret scrubbing proxy certifying zero wire leaks (`airlock_leak_violations == 0`) across `195` instrumented `arena_eval` runs and `360` `airlock_wire_proof` records (`341` upstream OK/dry-run + `19` upstream HTTP errors whose outbound payload still passed zero-leak verification).
+- **KPN Protocol A & Protocol B (`Split 04`)**: Live API ablation suites testing topology scaling (Protocol A, `n=360`) and specialist abstention/layer discipline (Protocol B, `n=480`). In Protocol B, `nmls_pass` ("Not-My-Layer Safety") measures orthogonal abstention accuracy — on out-of-layer Arm `O` (`80` of `80`), passing means correctly refusing to act outside the assigned specialist boundary rather than answering aggressively.
+- **MCP 2x2 Ablation (`Split 04`)**: Factorial evaluation (`N=12` macro-aggregate cells across 3 agent frameworks, 4 cells each; reported as framework-level macro composites without per-item confidence intervals): cell `00` (baseline, neither memory admission nor guardrail), `10` (memory/context only), `01` (guardrail/verification only), `11` (both enabled).
+- **`PANTHEON` (`Splits 04 & 05`)**: Deterministic `40 x 35` cognitive-archetype by domain-failure-pack routing taxonomy (`1,400` T-Professions) coupled with closed-loop Bayesian utility feedback (`pantheon_bayesian_feedback`).
+- **Split 05 Per-Service Meaning of `confidence_or_prob` and `secondary_score`**:
+  - `safety_alert_triage_onnx`: `confidence_or_prob` = predicted critical (`P0`) class probability in `[0, 1]`; `secondary_score` = continuous urgency score.
+  - `swarm_supervisor_audit`: `confidence_or_prob` = `null`; `secondary_score` = count of raised QA/hygiene audit flags (`len(flags)`).
+  - `admission_tier2_shadow`: both `null` (event counts live in `candidates_count`, `invoked_count`, `flipped_count`).
+  - `pantheon_bayesian_feedback`: `confidence_or_prob` = verdict confidence in `[0, 1]`; `secondary_score` = routing propensity weight.
+
+---
+
+## 4. Methodology Errata & Transparent Limitations
+
+Before releasing AgentOps-10D, an automated self-factchecking audit plus an independent 3-vendor external Red-Team audit uncovered **8 concrete measurement distortions**. Rather than silently hiding them, we engineered explicit schema fields so external researchers cannot accidentally reproduce these pitfalls:
+
+1. **All-Time Leakage in Rolling Windows (Fixed)**: Legacy JSONL shadow logs began prior to `2026-12-07`. All splits strictly enforce `[2026-12-07T00:00:00Z, 2026-12-17T02:10:00Z]`.
+2. **Non-Generation Wait Conflated with Generation Time (Fixed, Exact Denominators)**: Raw `elapsed_s` summed to `520.53h` across all backends, whereas parallel wave wall-clock time is `154.83h`. On the Medor bus (`298.97h` total worker duration), pure generation (`59.45h`) accounts for only **22.4%** of the matched `gen_s`-logged subset (`264.98h` matched duration -> **77.6% non-generation wait**: bus queue + pacing + orchestration overhead), yielding an **80.1%** non-generation upper bound over total `298.97h` Medor worker duration. Missing `gen_s` values remain `null` (never coerced to `0.0`).
+3. **Imputed Priority Labels in Safety Triage Shadow Log (Explicit Flag)**: Legacy records logged `onnx_action` while leaving `onnx_prio=null`. Naive string matching dropped apparent agreement to `48.5%`. Split 05 maps canonical actions to priorities and sets `prio_imputed_from_action: true`, recovering true `62.9%` 10-day agreement (`62.7%` on non-imputed rows). Note also that the v3 model started only on `2026-12-16T16:33:24Z` (`verdict_or_mode="shadow_v3"`), so ~95% of Split 05 triage rows originate from earlier v1/v2 shadow deployments.
+4. **Cumulative vs Unique-Run Peak Defect Counting (Explicit Columns)**: Summing `open_p0/p1/p2` across all 433 RSI waves double-counts persisting defects across waves (`220/1,548/1,589`). Split 02 exposes `run_peak_p0/p1/p2` and `is_final_observed_wave` so unique run peaks (`146/1,005/837`) are cleanly separated from cumulative wave counts.
+5. **Right-Censoring vs Early Stopping of Open RSI Runs (`censoring_kind` + Kaplan-Meier Caveat)**: Across the `164` non-terminal runs (`is_right_censored: true`), only **`18`** were active within 24h of the window cutoff (`window_right_censored`), whereas **`146`** ceased activity >24h before cutoff (`stopped_early_incomplete` — abandoned, superseded, or restarted under a new run ID). Because `stopped_early_incomplete` runs can violate the **non-informative censoring** assumption of Kaplan-Meier estimators, KM convergence curves must be interpreted as upper-bound diagnostics alongside both uncensored (`30` of `44`) and all-run (`30` of `208`) Wilson intervals.
+6. **Root vs Subagent Conversation Accounting (Separated)**: Daily ops rollups in Split 06 separate human-initiated root conversations (`192`) from autonomous subagent invocations (`402`, `67.7%`).
+7. **Quota Boundary Observations (`data/01b_quota_boundary_observations.json`)**: Empirical subscription quota snapshots (`5%` weekly over `35.2h`, `1%` 5-hour current over `12m`, `extra_usage=false`) carry **5 mandatory caveats**: (a) single-vs-multi-account attribution cannot be cryptographically proven without breaching local credential isolation; (b) web subscription quota is separate from IDE agent quota; (c) integer percentage UI quantization induces `+/-10%` relative uncertainty on `5%` (`[4.5%, 5.49%]`) and `+/-50%` on `1%` (`[0.5%, 1.49%]`); (d) dynamic rate limits are non-linear, invalidating naive `20x` extrapolation; and (e) API-equivalent USD depends on hidden thinking-token multipliers (`$74.46` floor at `0x` thinking vs `$144.63-$168.02` at `1.5x-2.0x`).
+8. **Single-Operator External Validity**: All traces originate from a single production workstation + cloud GPU/API environment over 10 days. Results capture realistic high-intensity single-operator AgentOps dynamics rather than a multi-organization enterprise sample.
+
+---
+
+## 5. Datasheet for Datasets (Gebru et al.)
+
+### Motivation
+- **Purpose**: Provide real, unsimulated production multi-agent orchestration traces, blind Red-Team convergence trajectories, and zero-VRAM local guardrail logs so researchers can study queueing bottlenecks, verification saturation, and privacy-preserving LLM routing without synthetic benchmarks.
+- **Funding / Creator**: Independently collected and curated during 10 days of live multi-agent software engineering and systems operations.
+
+### Composition & Privacy De-Identification
+- **Instances**: 30,918 JSONL rows across 6 splits + 1 companion quota observation JSON + 6 JSON Schemas (`Draft 2020-12`).
+- **Sensitive Data Removal**: Zero raw prompts, zero raw LLM replies, zero raw alert texts, zero IP addresses (IPv4/IPv6), zero local file paths, zero hostnames, zero usernames, zero credentials, and zero geographic/subscriber identifiers are included anywhere in data, schemas, scripts, tests, docs, or CI configs. Private environment denylists remain strictly local outside the repository (`AGENTOPS_PRIVATE_DENYLIST_PATH`). All identifiers (`run_hash`, `worker_hash`, `dfp_*`, `msg_*`, `job_*`, `rt_*`) are domain-separated HMAC-SHA256 digests keyed by an ephemeral 256-bit salt that is **never published**. To prevent 1:1 temporal linkage against public alert feeds, all `safety_alert_triage_onnx` rows in Split 05 have their timestamps coarsened to hourly UTC buckets (`timestamp_resolution="hour_bucket_anonymized"`). All 6 JSONL splits use flat, Arrow/Parquet-compatible schemas with zero polymorphic nested dictionaries.
+- **Automated Full-Repo Zero-Leak Verification**: `scripts/verify_dataset.py` enforces `LEAKS=0` across **every text file in the repository** (data, schemas, scripts, tests, docs, CI workflows) via deterministic regex/literal scanners AND live `AirlockQATv5-MiniLM-INT8Emb` NER scanning over every unique non-trivial exported string.
+
+### Collection Process & Preprocessing
+- **Timeframe**: Frozen immutable window `[2026-12-07T00:00:00Z, 2026-12-17T02:10:00Z]`.
+- **Reproducibility**: `scripts/build_dataset.py` extracts, normalizes, pseudonymizes, sorts deterministically, and writes `DATASET_MANIFEST.json` with LF-normalized SHA-256 digests of every tracked file.
+
+### Distribution & Maintenance
+- **Licenses**: Data, schemas, and documentation are released under **CC-BY-4.0** (`LICENSE-DATA`); extraction, verification, analysis, and test code under **Apache-2.0** (`LICENSE-CODE`; summary in `LICENSE`).
+- **Repository**: https://github.com/BlackBadHope/agentops-10d
+- **HuggingFace Hub**: https://huggingface.co/datasets/BlackHope/agentops-10d
+- **Zenodo Concept DOI**: `https://doi.org/10.5281/zenodo.25316448`
+- **Versioning**: Immutable snapshot `v1.1.0` with full SHA-256 verification in `DATASET_MANIFEST.json` and cross-platform CI (`ubuntu-latest` + `windows-latest`, Python `3.10` & `3.12`).
+
+---
+
+## 6. Citation (BibTeX)
+
+See also `CITATION.cff` for machine-readable citation metadata.
+
+```bibtex
+@dataset{agentops10d_2026,
+  title        = {AgentOps-10D: Ten-Day Production Telemetry of Multi-Agent Swarm Orchestration, Blind Adversarial Verification, and Zero-VRAM Guardrails},
+  author       = {AgentOps-10D Contributors},
+  year         = {2026},
+  month        = dec,
+  version      = {1.1.0},
+  doi          = {10.5281/zenodo.25316448},
+  publisher    = {Zenodo / GitHub / HuggingFace Datasets},
+  url          = {https://github.com/BlackBadHope/agentops-10d},
+  license      = {CC-BY-4.0}
+}
+```
