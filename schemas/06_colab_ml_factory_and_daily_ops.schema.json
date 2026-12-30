@@ -38,7 +38,10 @@
     "runtime_hash": {"type": ["string", "null"], "pattern": "^rt_[0-9a-f]{16}$"},
     "lane_category": {"type": ["string", "null"]},
     "accelerator": {"type": ["string", "null"]},
-    "subscription_tier": {"type": ["string", "null"]},
+    "subscription_tier": {
+      "type": ["string", "null"],
+      "description": "Cloud GPU subscription tier for colab_gpu_job rows. Single non-null constant value ('SUBSCRIPTION_TIER_PRO_PLUS') across all 115 GPU job rows in v1.1.0 (all jobs ran on Colab Pro+), and null on the 11 daily_ops_rollup rows."
+    },
     "status": {"type": ["string", "null"], "enum": ["OK", "FAILED", "TIMEOUT", "CANCELLED", "OTHER", null]},
     "reused_vm": {"type": ["boolean", "null"]},
     "wall_sec": {"type": ["number", "null"], "minimum": 0},
@@ -51,6 +54,10 @@
     "daily_rsi_waves": {"type": ["integer", "null"], "minimum": 0},
     "daily_colab_jobs": {"type": ["integer", "null"], "minimum": 0},
     "daily_colab_cu_burn": {"type": ["number", "null"], "minimum": 0},
-    "active_compiled_routes_snapshot": {"type": ["integer", "null"], "minimum": 0}
+    "active_compiled_routes_snapshot": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Point-in-time count of compiled macro routes captured at window end. Single non-null constant value (775) on the final 2026-12-17 daily_ops_rollup row in v1.1.0, and null on all other 125 rows by design."
+    }
   }
 }

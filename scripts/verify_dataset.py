@@ -125,6 +125,78 @@ def validate_record_against_schema(rec: Any, schema: dict[str, Any], path: str =
     return errs
 
 
+def _canonical_value_key(val: Any) -> tuple[str, Any]:
+    """Return a hashable, type-preserving key so bool False and int 0 are never conflated."""
+    if val is None:
+        return ("null", None)
+    if type(val) is bool:
+        return ("bool", val)
+    if type(val) in (int, float):
+        return ("number", float(val))
+    if isinstance(val, str):
+        return ("string", val)
+    return ("json", json.dumps(val, sort_keys=True, ensure_ascii=True))
+
+
+def detect_constant_columns_in_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Programmatically detect strictly-constant and non-null-constant columns in a list of records."""
+    cols = sorted({k for r in rows for k in r.keys()})
+    constant_columns: dict[str, dict[str, Any]] = {}
+    non_null_constant_columns: dict[str, dict[str, Any]] = {}
+    for col in cols:
+        counts: dict[tuple[str, Any], int] = defaultdict(int)
+        samples: dict[tuple[str, Any], Any] = {}
+        for r in rows:
+            val = r.get(col)
+            key = _canonical_value_key(val)
+            counts[key] += 1
+            if key not in samples:
+                samples[key] = val
+        if len(counts) <= 1:
+            only_key = next(iter(counts.keys())) if counts else ("null", None)
+            constant_columns[col] = {
+                "value": samples.get(only_key),
+                "count": len(rows),
+            }
+        else:
+            null_key = ("null", None)
+            null_count = counts.get(null_key, 0)
+            non_null_keys = [k for k in counts if k != null_key]
+            if len(non_null_keys) == 1 and null_count > 0:
+                nn_key = non_null_keys[0]
+                non_null_constant_columns[col] = {
+                    "non_null_value": samples[nn_key],
+                    "non_null_count": counts[nn_key],
+                    "null_count": null_count,
+                }
+    return {
+        "rows": len(rows),
+        "constant_columns": constant_columns,
+        "non_null_constant_columns": non_null_constant_columns,
+    }
+
+
+def detect_constant_columns(dataset_root: pathlib.Path) -> dict[str, dict[str, Any]]:
+    """Programmatically audit all present JSONL splits for strictly-constant and non-null-constant columns."""
+    data_dir = dataset_root.resolve() / "data"
+    audit: dict[str, dict[str, Any]] = {}
+    for data_name, _ in SPLIT_PAIRS:
+        dp = data_dir / data_name
+        if not dp.exists():
+            continue
+        rows: list[dict[str, Any]] = []
+        with dp.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                rec = json.loads(line)
+                if isinstance(rec, dict):
+                    rows.append(rec)
+        audit[data_name] = detect_constant_columns_in_rows(rows)
+    return audit
+
+
 def verify_dataset(
     dataset_root: pathlib.Path,
     *,
@@ -150,6 +222,7 @@ def verify_dataset(
         "ner_scan": None,
         "manifest_errors": [],
         "split_row_counts": {},
+        "constant_columns_audit": {},
         "leaks_total": 0,
         "verdict": "FAIL",
     }
@@ -227,6 +300,7 @@ def verify_dataset(
                             report["deterministic_leaks"].append({"file": data_name, "line": lineno, "path": jpath, **lk})
 
         report["split_row_counts"][data_name] = len(rows)
+        report["constant_columns_audit"][data_name] = detect_constant_columns_in_rows(rows)
         split_records[data_name] = rows
         if len(rows) == 0:
             report["parity_errors"].append(f"{data_name}: split has 0 rows")
@@ -415,6 +489,14 @@ def verify_dataset(
                 "AGENTOPS_AIRLOCK_NER_URL",
                 "pytest",
                 "pytest -m \"not local_ner\"",
+                "pacer_wait_s > 0",
+                "SUBSCRIPTION_TIER_PRO_PLUS",
+                "pacer_throttled=False",
+                "is_test_record=False",
+                "captcha_paused=False",
+                "singleflight_wait_s=0.0",
+                "role=\"arbiter\"",
+                "account_pacer",
             }
         )
 

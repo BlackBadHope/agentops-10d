@@ -7,7 +7,7 @@
     "end": "2026-12-17T02:10:00Z",
     "days": 10
   },
-  "built_utc": "2026-12-30T10:56:40Z",
+  "built_utc": "2026-12-30T10:59:43Z",
   "pseudonymization": {
     "algorithm": "HMAC-SHA256-domain-separated",
     "salt_commitment_sha256_16": "8718ff2daf35732d",
@@ -42,8 +42,8 @@
       "sha256": "51e009f50404d91aa3277678be2ad05e01c4a82b470b2681cdbabf8d3ab1c540"
     },
     "README.md": {
-      "bytes": 18827,
-      "sha256": "cf05612d93e402290a65b76df553084bdf5542fff59d6f056e961e0967aa2159"
+      "bytes": 21209,
+      "sha256": "ab4aa46641e54e61d4d808044778b649b3ef3d4dcbacc5a6176dabb9418920d5"
     },
     "data/01_kahn_swarm_dispatch_traces.jsonl": {
       "bytes": 3757479,
@@ -84,28 +84,28 @@
       "sha256": "330a4bfa14a70469e4c40abe5e8a8653bba3a5a1af20d54557fd47f65b67972e"
     },
     "schemas/01_kahn_swarm_dispatch_traces.schema.json": {
-      "bytes": 3021,
-      "sha256": "651ee854af3cd03eac8326c6ff7520f60dc829103f977e5ae2f561e3f05ab01d"
+      "bytes": 4252,
+      "sha256": "5edaebfd049f10286a0d569eaa708159344753095198449de00aaf1b17887418"
     },
     "schemas/02_rsi_convergence_trajectories.schema.json": {
       "bytes": 3068,
       "sha256": "42da122c222bcdefe941b7fcc198716700a33588ad2f55606f598321284b85b2"
     },
     "schemas/03_airlock_llm_arenas.schema.json": {
-      "bytes": 2306,
-      "sha256": "abcd227dbb8eb1ef1174daa19dd6a6330766c14247bb3019fa0cb076b724dda7"
+      "bytes": 2559,
+      "sha256": "9c092b26bd95aebc7b68b7aef61c7a96eb17a451d0d62ce4d00997c5dac28a19"
     },
     "schemas/04_mcp_ablation_and_kpn_protocols.schema.json": {
       "bytes": 2708,
       "sha256": "13c5932bbc70a0a04dad20ffbda560838efa403b429a991fc36fb93f29f69c60"
     },
     "schemas/05_zero_vram_guardrail_telemetry.schema.json": {
-      "bytes": 2495,
-      "sha256": "b03209adf54a4d5e095c48bc615e3e529759b9517aaa917a1dc372c6825a2ba0"
+      "bytes": 2749,
+      "sha256": "9a73833cbc6161fa0c17b247adcecebb7e37e0e9a0cb5d0718ea0b348dbcd555"
     },
     "schemas/06_colab_ml_factory_and_daily_ops.schema.json": {
-      "bytes": 2587,
-      "sha256": "bc2e6adaa19a21eb320d7e8c6882f9b2f826a76b99c930b5946767d780607487"
+      "bytes": 3093,
+      "sha256": "3b8bae8fc630568efb135bb05d447b52a945effbee92876168d5c3f8da410225"
     },
     "scripts/anonymizer.py": {
       "bytes": 21847,
@@ -120,12 +120,16 @@
       "sha256": "2264738212113ace0060b9c7dd0ea31e1481fa356d99d9a60e5d0448b9be3841"
     },
     "scripts/verify_dataset.py": {
-      "bytes": 32954,
-      "sha256": "6d3d54c544b762538c7bc1f1068c55a03b64fbf5093a63129a797b17c12f4d83"
+      "bytes": 36255,
+      "sha256": "1549ee839949942d2140fb5c820cb866840cba1e63203189bf46d3153b797460"
     },
     "tests/test_ao1_clean_clone.py": {
       "bytes": 5687,
       "sha256": "56073cc296e1cfbf2ddc30fb3f253075ef88018df20bcef7bbc1aef7ea5aadcc"
+    },
+    "tests/test_ao2_constant_columns.py": {
+      "bytes": 8375,
+      "sha256": "994892c053686a19efd05296bc44d4b4134e23f45e20ae6564d5beec00a95894"
     },
     "tests/test_dataset_suite.py": {
       "bytes": 16050,
