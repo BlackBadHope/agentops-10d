@@ -73,7 +73,7 @@ All **30,918 records** across **6 schema-validated JSONL splits** are cryptograp
 
 ## 2. Quickstart & Reproducibility
 
-**External Reproducibility Scope**: `scripts/verify_dataset.py --skip-ner-offline-only`, `scripts/quickstart_analysis.py`, and plain `pytest` on a clean clone are **100% reproducible externally** on the published files using **Python 3.10+ stdlib only** (zero third-party runtime dependencies; `pytest>=8.0` optional for the test suite). Two tests that require the optional local neural NER service (`http://127.0.0.1:18921`, configurable via `AGENTOPS_AIRLOCK_NER_URL`) are tagged with `@pytest.mark.local_ner` (registered in `pyproject.toml`) and are automatically skipped with an explicit reason when that private service is unavailable; all offline schema, parity, manifest SHA-256, full-repo OPSEC (`LEAKS=0`), and fail-closed regression tests run unconditionally (or filter explicitly via `pytest -m "not local_ner"`). By contrast, running `scripts/build_dataset.py` on the original private workstation telemetry (using an unpublished local denylist JSON via `AGENTOPS_PRIVATE_DENYLIST_PATH`) and running live `:18921` neural NER verification require private local inputs/services that are not shipped in the public repository.
+**External Reproducibility Scope**: `scripts/verify_dataset.py --skip-ner-offline-only`, `scripts/quickstart_analysis.py`, plain `pytest` on a clean clone, and an end-to-end `scripts/build_dataset.py` build on committed zero-PII synthetic raw fixtures (`tests/fixtures/synthetic_raw`) are **100% reproducible externally** using **Python 3.10+ stdlib only** (zero third-party runtime dependencies; `pytest>=8.0` optional for the test suite). Two tests that require the optional local neural NER service (`http://127.0.0.1:18921`, configurable via `AGENTOPS_AIRLOCK_NER_URL`) are tagged with `@pytest.mark.local_ner` (registered in `pyproject.toml`) and are automatically skipped with an explicit reason when that private service is unavailable; all offline schema, parity, manifest SHA-256, full-repo OPSEC (`LEAKS=0`), synthetic build, and fail-closed regression tests run unconditionally (or filter explicitly via `pytest -m "not local_ner"`). By contrast, re-extracting the published 30,918-row snapshot from the original private workstation telemetry (using an unpublished local denylist JSON via `AGENTOPS_PRIVATE_DENYLIST_PATH`) and running live `:18921` neural NER verification require private local inputs/services that are not shipped in the public repository.
 
 ```bash
 # 1. Verify schemas, mathematical parity, manifest SHA-256s, and full-repo OPSEC/PII LEAKS=0
@@ -82,10 +82,14 @@ python scripts/verify_dataset.py --skip-ner-offline-only
 # 2. Run the full test suite on a clean clone (auto-skips the 2 optional local_ner tests if :18921 is absent)
 python -m pytest -v
 
-# 3. Compute skew-robust baseline statistics (median, IQR, p95/p99, Wilson 95% CIs)
+# 3. Verify build_dataset.py end-to-end on zero-PII synthetic raw fixtures
+python scripts/build_dataset.py --source-root tests/fixtures/synthetic_raw --session-root tests/fixtures/synthetic_raw/sessions --dataset-root /tmp/agentops_synth_out --salt-hex 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+python scripts/verify_dataset.py --dataset-root /tmp/agentops_synth_out --skip-ner-offline-only
+
+# 4. Compute skew-robust baseline statistics (median, IQR, p95/p99, Wilson 95% CIs)
 python scripts/quickstart_analysis.py
 
-# 4. Emit full machine-readable baseline JSON
+# 5. Emit full machine-readable baseline JSON
 python scripts/quickstart_analysis.py --json
 ```
 

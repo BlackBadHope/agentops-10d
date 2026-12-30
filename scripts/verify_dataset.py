@@ -497,6 +497,7 @@ def verify_dataset(
                 "singleflight_wait_s=0.0",
                 "role=\"arbiter\"",
                 "account_pacer",
+                "tests/fixtures/synthetic_raw",
             }
         )
 

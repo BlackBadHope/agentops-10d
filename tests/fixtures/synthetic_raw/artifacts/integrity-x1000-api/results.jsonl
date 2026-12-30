@@ -1,0 +1,1 @@
+{"kind": "audit_wave", "arm": "medium", "agent_id": "ag_01", "slice_id": "sl_01", "ok": true, "latency_ms": 1540.0, "input_tokens": 700, "cached_tokens": 150, "output_tokens": 180, "thought_tokens": 60, "usd": 0.0031, "http_429_503": 0, "wave": 1, "pantheon_id": "ARCH_REVIEWER::DOM_SYNTH_OPS", "text": "synthetic clean reply payload", "pantheon_ms": 2.4}

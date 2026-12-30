@@ -1,0 +1,2 @@
+{"id": "w50_1", "track": "synth_load_track", "device": "primary_node", "ok": true, "elapsed_s": 14.2, "wave": 1, "reply_len": 640, "pantheon": {"profession_id": "ARCH_EXECUTOR::DOM_SYNTH_OPS"}}
+{"id": "w50_2", "track": "synth_load_track", "device": "linux_peer", "ok": true, "elapsed_s": 16.8, "wave": 1, "reply_len": 710, "pantheon": {"profession_id": "ARCH_EXECUTOR::DOM_SYNTH_OPS"}}

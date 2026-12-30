@@ -36,3 +36,9 @@ jobs:
 
       - name: Run zero-dependency quickstart baseline analysis
         run: python scripts/quickstart_analysis.py
+
+      - name: Verify build_dataset.py end-to-end on synthetic raw fixtures
+        run: |
+          python scripts/build_dataset.py --source-root tests/fixtures/synthetic_raw --session-root tests/fixtures/synthetic_raw/sessions --dataset-root "${{ runner.temp }}/agentops_synth_build" --salt-hex 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+          python scripts/verify_dataset.py --dataset-root "${{ runner.temp }}/agentops_synth_build" --skip-ner-offline-only
+          python scripts/quickstart_analysis.py --dataset-root "${{ runner.temp }}/agentops_synth_build"

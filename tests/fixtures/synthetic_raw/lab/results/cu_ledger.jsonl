@@ -1,0 +1,2 @@
+{"ts_utc": "2026-12-14T10:00:00Z", "job": "synth_gpu_job_01", "runtime_name": "synth_rt_01", "lane": "privacy_ner", "spec": {"accelerator": "L4"}, "tier": "SUBSCRIPTION_TIER_PRO_PLUS", "status": "OK", "reused_vm": false, "wall_sec": 360.0, "est_cu_rate": 1.8, "est_cu_burn": 0.18}
+{"ts_utc": "2026-12-15T11:00:00Z", "job": "synth_gpu_job_02", "runtime_name": "synth_rt_02", "lane": "safety_triage", "spec": "{'accelerator': 'A100'}", "tier": "SUBSCRIPTION_TIER_PRO_PLUS", "status": "FAILED", "reused_vm": true, "wall_sec": 120.0, "est_cu_rate": 5.0, "est_cu_burn": 0.1667}

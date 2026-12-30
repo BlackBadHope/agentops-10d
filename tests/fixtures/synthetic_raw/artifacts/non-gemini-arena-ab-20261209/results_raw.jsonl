@@ -1,0 +1,1 @@
+{"utc": "2026-12-09T16:00:00Z", "model": "gpt-synth-eval", "family": "OpenAI-GPT", "condition": "baseline", "task": "synth_t4", "modules": [], "ok": true, "elapsed_s": 5.1, "score_100": 80.0, "reply_chars": 450, "prompt_chars": 200, "finish_reason": "stop"}

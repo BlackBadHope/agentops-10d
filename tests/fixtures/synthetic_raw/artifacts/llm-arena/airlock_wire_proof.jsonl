@@ -1,0 +1,2 @@
+{"utc": "2026-12-13T11:00:00Z", "model": "qwen3.8-max", "family": "alibaba-qwen", "action": "EGRESS_VERIFIED_ZERO_LEAK", "elapsed_ms": 140.0, "leak_violations": [], "pii_replaced": 2, "secrets_dropped": 1, "profile": "strict_airlock", "proof_id": "synth_wp_01", "wire_bytes": 1024}
+{"utc": "2026-12-13T11:05:00Z", "model": "qwen3.8-max", "family": "alibaba-qwen", "action": "UPSTREAM_HTTP_ERROR", "elapsed_ms": 210.0, "leak_violations": 0, "pii_replaced": 0, "secrets_dropped": 0, "profile": "strict_airlock", "proof_id": "synth_wp_02", "wire_bytes": 512}
