@@ -7,7 +7,7 @@
     "end": "2026-12-17T02:10:00Z",
     "days": 10
   },
-  "built_utc": "2026-12-30T11:22:08Z",
+  "built_utc": "2026-12-30T11:24:00Z",
   "pseudonymization": {
     "algorithm": "HMAC-SHA256-domain-separated",
     "salt_commitment_sha256_16": "8718ff2daf35732d",
@@ -42,8 +42,8 @@
       "sha256": "51e009f50404d91aa3277678be2ad05e01c4a82b470b2681cdbabf8d3ab1c540"
     },
     "README.md": {
-      "bytes": 21979,
-      "sha256": "f356c8f237ffe8a924b68751460f063b1c766b179ba08d166a8846e88330b3a0"
+      "bytes": 22140,
+      "sha256": "fab03da1de774bf94bf240c9437ce0e1944ff97f4c92f15a37bb1f4c36d8dfc7"
     },
     "data/01_kahn_swarm_dispatch_traces.jsonl": {
       "bytes": 3757479,
@@ -84,8 +84,8 @@
       "sha256": "330a4bfa14a70469e4c40abe5e8a8653bba3a5a1af20d54557fd47f65b67972e"
     },
     "schemas/01_kahn_swarm_dispatch_traces.schema.json": {
-      "bytes": 4252,
-      "sha256": "5edaebfd049f10286a0d569eaa708159344753095198449de00aaf1b17887418"
+      "bytes": 4226,
+      "sha256": "8f8e7af0db4fb4139bd1657e372844bc3d92c154d7191fc2945fae21316185fa"
     },
     "schemas/02_rsi_convergence_trajectories.schema.json": {
       "bytes": 3068,
@@ -104,8 +104,8 @@
       "sha256": "9a73833cbc6161fa0c17b247adcecebb7e37e0e9a0cb5d0718ea0b348dbcd555"
     },
     "schemas/06_colab_ml_factory_and_daily_ops.schema.json": {
-      "bytes": 3093,
-      "sha256": "3b8bae8fc630568efb135bb05d447b52a945effbee92876168d5c3f8da410225"
+      "bytes": 3079,
+      "sha256": "365cfe9b4bd5dc07e67bd8fcb8f0611f806b0f1d4948f760d711c028124cdd2a"
     },
     "scripts/anonymizer.py": {
       "bytes": 22224,
@@ -120,8 +120,8 @@
       "sha256": "2264738212113ace0060b9c7dd0ea31e1481fa356d99d9a60e5d0448b9be3841"
     },
     "scripts/verify_dataset.py": {
-      "bytes": 36447,
-      "sha256": "0e4eb3bad71809231ae58b56bda6327b00f2685e1f2c18665b7f6ee4d65d7a27"
+      "bytes": 44661,
+      "sha256": "6891cec4d02c9bb56cb5117241847f6ed1a0a78857f390bfa70ce76f17c1c6c2"
     },
     "tests/test_ao1_clean_clone.py": {
       "bytes": 5687,
@@ -138,6 +138,10 @@
     "tests/test_ao4_secret_scanner.py": {
       "bytes": 4628,
       "sha256": "f6fc24acb687ef721d88df9547170280639a343243b306454c061865e1c7dc49"
+    },
+    "tests/test_ao5_doi_metadata.py": {
+      "bytes": 6285,
+      "sha256": "c5317f897545b265e83517ab8de4063d4ea3d995e46f0f2f5a1cbc71d34b3bdd"
     },
     "tests/test_dataset_suite.py": {
       "bytes": 16050,

@@ -18,6 +18,8 @@ import os
 import pathlib
 import re
 import sys
+import urllib.error
+import urllib.request
 from collections import Counter, defaultdict
 from typing import Any
 
@@ -197,6 +199,171 @@ def detect_constant_columns(dataset_root: pathlib.Path) -> dict[str, dict[str, A
     return audit
 
 
+ZENODO_DOI_RE = re.compile(r"^10\.5281/zenodo\.(\d+)$")
+
+
+def verify_doi_metadata(dataset_root: pathlib.Path) -> dict[str, Any]:
+    """Verify Concept DOI syntax and cross-file consistency across CITATION.cff, pyproject.toml, and README.md."""
+    root = dataset_root.resolve()
+    sources: dict[str, list[str]] = {}
+    errors: list[str] = []
+
+    cff_path = root / "CITATION.cff"
+    if cff_path.is_file():
+        cff_txt = cff_path.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r'^\s*doi\s*:\s*["\']?([^"\'\s]+)["\']?', cff_txt, re.M)
+        if not m:
+            errors.append("CITATION.cff: missing `doi:` field")
+            sources["CITATION.cff"] = []
+        else:
+            doi_val = m.group(1).strip()
+            sources["CITATION.cff"] = [doi_val]
+            if not ZENODO_DOI_RE.fullmatch(doi_val):
+                errors.append(f"CITATION.cff: invalid Zenodo DOI format {doi_val!r}")
+    else:
+        errors.append("Missing CITATION.cff")
+
+    pp_path = root / "pyproject.toml"
+    if pp_path.is_file():
+        pp_txt = pp_path.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r'^\s*DOI\s*=\s*["\']([^"\']+)["\']', pp_txt, re.M)
+        if not m:
+            errors.append("pyproject.toml: missing `DOI = ...` URL entry")
+            sources["pyproject.toml"] = []
+        else:
+            raw_url = m.group(1).strip()
+            doi_val = re.sub(r"^https?://doi\.org/", "", raw_url, flags=re.I)
+            sources["pyproject.toml"] = [doi_val]
+            if not ZENODO_DOI_RE.fullmatch(doi_val):
+                errors.append(f"pyproject.toml: invalid Zenodo DOI format {raw_url!r}")
+    else:
+        errors.append("Missing pyproject.toml")
+
+    rm_path = root / "README.md"
+    if rm_path.is_file():
+        rm_txt = rm_path.read_text(encoding="utf-8", errors="replace")
+        rm_concept_dois: list[str] = []
+        for m in re.finditer(r"Concept DOI(?:\*\*|\s)*:?\s*`?(?:https?://doi\.org/)?([^`\s),]+)`?", rm_txt, re.I):
+            rm_concept_dois.append(m.group(1).strip())
+        for m in re.finditer(r"^\s*doi\s*=\s*\{([^}]+)\}", rm_txt, re.M):
+            rm_concept_dois.append(m.group(1).strip())
+        sources["README.md"] = rm_concept_dois
+        if not rm_concept_dois:
+            errors.append("README.md: missing Concept DOI / BibTeX doi entry")
+        for dv in rm_concept_dois:
+            if not ZENODO_DOI_RE.fullmatch(dv):
+                errors.append(f"README.md: invalid Zenodo DOI format {dv!r}")
+    else:
+        errors.append("Missing README.md")
+
+    all_dois = {d for vals in sources.values() for d in vals if d}
+    if len(all_dois) > 1:
+        errors.append(f"Mismatched Concept DOIs across metadata files: {sources}")
+    concept_doi = next(iter(all_dois)) if len(all_dois) == 1 and not errors else None
+    return {
+        "ok": len(errors) == 0 and concept_doi is not None,
+        "concept_doi": concept_doi,
+        "sources": sources,
+        "errors": errors,
+    }
+
+
+def validate_zenodo_record_metadata(
+    record: Any,
+    *,
+    expected_concept_doi: str,
+    expected_title_substring: str = "AgentOps-10D",
+    expected_repo_slug: str = "BlackBadHope/agentops-10d",
+) -> list[str]:
+    """Validate a Zenodo API record JSON payload fail-closed against expected DOI, title, and repository."""
+    errs: list[str] = []
+    if not isinstance(record, dict) or not record:
+        return ["Zenodo record payload is empty or not a JSON object"]
+    conceptdoi = str(record.get("conceptdoi") or "").strip()
+    version_doi = str(record.get("doi") or "").strip()
+    if conceptdoi != expected_concept_doi and version_doi != expected_concept_doi:
+        errs.append(
+            f"Zenodo record conceptdoi/doi mismatch: expected {expected_concept_doi!r}, "
+            f"got conceptdoi={conceptdoi!r}, doi={version_doi!r}"
+        )
+    meta = record.get("metadata")
+    if not isinstance(meta, dict):
+        errs.append("Zenodo record missing `metadata` object")
+        return errs
+    title = str(meta.get("title") or "")
+    if expected_title_substring.lower() not in title.lower():
+        errs.append(f"Zenodo record title {title!r} does not contain {expected_title_substring!r}")
+    rel_ids = meta.get("related_identifiers") or []
+    rel_match = any(
+        isinstance(item, dict) and expected_repo_slug.lower() in str(item.get("identifier") or "").lower()
+        for item in rel_ids
+    )
+    if not rel_match:
+        errs.append(f"Zenodo record related_identifiers do not reference {expected_repo_slug!r}")
+    return errs
+
+
+def verify_doi_online(
+    concept_doi: str,
+    *,
+    expected_title_substring: str = "AgentOps-10D",
+    expected_repo_slug: str = "BlackBadHope/agentops-10d",
+    timeout_s: float = 20.0,
+) -> dict[str, Any]:
+    """Live online check of a Zenodo Concept DOI via doi.org Handle API and Zenodo Records API."""
+    m = ZENODO_DOI_RE.fullmatch(concept_doi.strip())
+    if not m:
+        return {"ok": False, "concept_doi": concept_doi, "errors": [f"Invalid Zenodo DOI: {concept_doi!r}"]}
+    rec_id = m.group(1)
+    headers = {"User-Agent": "agentops-10d-verifier/1.1", "Accept": "application/json"}
+    errors: list[str] = []
+    handle_status: int | None = None
+    zenodo_status: int | None = None
+    resolved_doi: str | None = None
+    resolved_version: str | None = None
+    final_url: str | None = None
+
+    try:
+        hreq = urllib.request.Request(f"https://doi.org/api/handles/{concept_doi}", headers=headers)
+        with urllib.request.urlopen(hreq, timeout=timeout_s) as resp:
+            handle_status = resp.status
+            hdata = json.loads(resp.read().decode("utf-8", errors="replace"))
+            if hdata.get("responseCode") != 1:
+                errors.append(f"DOI Handle API responseCode != 1: {hdata.get('responseCode')!r}")
+    except Exception as exc:
+        errors.append(f"DOI Handle API lookup failed: {exc}")
+
+    try:
+        zreq = urllib.request.Request(f"https://zenodo.org/api/records/{rec_id}", headers=headers)
+        with urllib.request.urlopen(zreq, timeout=timeout_s) as resp:
+            zenodo_status = resp.status
+            final_url = resp.geturl()
+            zdata = json.loads(resp.read().decode("utf-8", errors="replace"))
+            resolved_doi = str(zdata.get("doi") or "") or None
+            resolved_version = str((zdata.get("metadata") or {}).get("version") or "") or None
+            errors.extend(
+                validate_zenodo_record_metadata(
+                    zdata,
+                    expected_concept_doi=concept_doi,
+                    expected_title_substring=expected_title_substring,
+                    expected_repo_slug=expected_repo_slug,
+                )
+            )
+    except Exception as exc:
+        errors.append(f"Zenodo API lookup failed: {exc}")
+
+    return {
+        "ok": len(errors) == 0,
+        "concept_doi": concept_doi,
+        "resolved_version_doi": resolved_doi,
+        "resolved_version": resolved_version,
+        "final_url": final_url,
+        "handle_status": handle_status,
+        "zenodo_status": zenodo_status,
+        "errors": errors,
+    }
+
+
 def verify_dataset(
     dataset_root: pathlib.Path,
     *,
@@ -223,6 +390,7 @@ def verify_dataset(
         "manifest_errors": [],
         "split_row_counts": {},
         "constant_columns_audit": {},
+        "doi_metadata": None,
         "leaks_total": 0,
         "verdict": "FAIL",
     }
@@ -476,8 +644,13 @@ def verify_dataset(
                 "colab_ml_factory_and_daily_ops",
                 "BlackHope/agentops-10d",
                 "BlackBadHope/agentops-10d",
+                "BlackHope",
+                "BlackBadHope",
+                "pytest>=8.0",
                 "10.5281/zenodo.25316448",
                 "https://doi.org/10.5281/zenodo.25316448",
+                "10.5281/zenodo.25318036",
+                "https://doi.org/10.5281/zenodo.25318036",
                 "non_gen_wait_s = elapsed_s - gen_s",
                 "non_gen_wait_frac = (elapsed_s - gen_s) / elapsed_s",
                 "residual_wait_s = max(0, elapsed_s - gen_s - pacer_wait_s)",
@@ -543,6 +716,11 @@ def verify_dataset(
                 private_config=private_config,
             ):
                 report["deterministic_leaks"].append({"file": "PUBLICATION_PLAYBOOK_RU.md", "path": "markdown", **lk})
+        if all((dataset_root / fn).is_file() for fn in ("CITATION.cff", "pyproject.toml", "README.md")):
+            doi_res = verify_doi_metadata(dataset_root)
+            report["doi_metadata"] = doi_res
+            for derr in doi_res["errors"]:
+                report["parity_errors"].append(f"DOI metadata: {derr}")
 
     # 3B. Full-repo deterministic OPSEC/PII scan across EVERY text file in scripts/, tests/, .github/**, and root
     if check_repo_files:
@@ -730,6 +908,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--skip-manifest", action="store_true", help="Skip DATASET_MANIFEST.json check.")
     parser.add_argument("--skip-repo-files", action="store_true", help="Skip full-repo code/test/CI deterministic OPSEC scan.")
+    parser.add_argument("--check-doi-online", action="store_true", help="Also verify the Concept DOI live via doi.org and Zenodo API.")
     parser.add_argument("--json", action="store_true", help="Print full JSON report.")
     args = parser.parse_args(argv)
 
@@ -741,6 +920,13 @@ def main(argv: list[str] | None = None) -> int:
         check_repo_files=not args.skip_repo_files,
         denylist_path=args.denylist,
     )
+    if args.check_doi_online:
+        concept_doi = (rep.get("doi_metadata") or {}).get("concept_doi") or ""
+        online_res = verify_doi_online(concept_doi)
+        rep["doi_online"] = online_res
+        if not online_res.get("ok"):
+            rep["parity_errors"].extend(f"DOI online: {e}" for e in online_res.get("errors") or [])
+            rep["verdict"] = "FAIL"
     if args.json:
         print(json.dumps(rep, indent=2, ensure_ascii=False))
     else:

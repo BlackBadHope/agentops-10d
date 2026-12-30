@@ -54,7 +54,7 @@ configs:
 
 All **30,918 records** across **6 schema-validated JSONL splits** are cryptographically pseudonymized (domain-separated HMAC-SHA256 with an unpublished release salt) and verified to **`LEAKS=0`** across the **entire repository** (data, schemas, scripts, tests, documentation, and CI workflows) by both a deterministic OPSEC/PII scanner and a live neural NER model (`AirlockQATv5-MiniLM-INT8Emb`).
 
-> **Namespace & Provenance Note**: `BlackBadHope` (GitHub: [BlackBadHope/agentops-10d](https://github.com/BlackBadHope/agentops-10d)) and `BlackHope` (HuggingFace: [BlackHope/agentops-10d](https://huggingface.co/datasets/BlackHope/agentops-10d)) are the same maintainer and immutable release snapshot, anchored by Zenodo Concept DOI `10.5281/zenodo.25316448` and `DATASET_MANIFEST.json` SHA-256 digests.
+> **Namespace & Provenance Note**: `BlackBadHope` (GitHub: [BlackBadHope/agentops-10d](https://github.com/BlackBadHope/agentops-10d)) and `BlackHope` (HuggingFace: [BlackHope/agentops-10d](https://huggingface.co/datasets/BlackHope/agentops-10d)) are the same maintainer and immutable release snapshot, anchored by Zenodo Concept DOI `10.5281/zenodo.25316448` (resolving to `v1.1.0` version DOI `10.5281/zenodo.25318036`) and `DATASET_MANIFEST.json` SHA-256 digests.
 
 ---
 
@@ -102,7 +102,7 @@ ds = load_dataset("BlackHope/agentops-10d", "kahn_swarm_dispatch_traces", split=
 (Replace `"kahn_swarm_dispatch_traces"` with any of the 6 YAML config names: `kahn_swarm_dispatch_traces`, `rsi_convergence_trajectories`, `airlock_llm_arenas`, `mcp_ablation_and_kpn_protocols`, `zero_vram_guardrail_telemetry`, `colab_ml_factory_and_daily_ops`.)
 
 ### Benchmark Tasks Supported Out-of-the-Box
-1. **Multi-Agent Non-Generation Wait & Straggler Prediction (`Split 01`)**: Predict `non_gen_wait_frac`, `non_gen_wait_s`, `residual_wait_s`, and `elapsed_s` from `regime_era`, `backend_group`, `run_total_workers`, `output_mode`, and `day_utc` without conflating missing `gen_s` (`null`) with zero. (Note: `role` is constant `"arbiter"` in `v1.1.0` and therefore carries zero variance in this snapshot; see Erratum 9.)
+1. **Multi-Agent Non-Generation Wait & Straggler Prediction (`Split 01`)**: Predict `non_gen_wait_frac`, `non_gen_wait_s`, `residual_wait_s`, and `elapsed_s` from `regime_era`, `backend_group`, `run_total_workers`, `output_mode`, and `day_utc` without conflating missing `gen_s` (`null`) with zero. (Note: `role` is constant `"arbiter"` in `v1.1.0` and therefore carries zero variance in this snapshot; see Section 4, item 9.)
 2. **Right-Censored Convergence Survival Modeling (`Split 02`)**: Estimate waves-to-`SATURATED_PASS` and hazard rates using `censoring_kind` (`window_right_censored` vs `stopped_early_incomplete`), `defect_velocity`, `probe_effort_units`, and `is_sharded_run` while accounting for informative dropout caveats.
 3. **Zero-VRAM Guardrail Calibration & Routing Efficiency (`Splits 04 & 05`)**: Evaluate cost-quality tradeoffs across the 2x2 MCP ablation matrix, KPN Protocol A/B topologies, and CPU-only ONNX guardrail agreement (`rule_agreement`, `prio_imputed_from_action`, `latency_ms`).
 
@@ -140,12 +140,12 @@ Before releasing AgentOps-10D, an automated self-factchecking audit plus an inde
 8. **Single-Operator External Validity**: All traces originate from a single production workstation + cloud GPU/API environment over 10 days. Results capture realistic high-intensity single-operator AgentOps dynamics rather than a multi-organization enterprise sample.
 9. **Constant / Zero-Variance Columns Across Splits (Programmatically Audited)**: `scripts/verify_dataset.py` (`detect_constant_columns`) programmatically audits every column of all 6 splits for zero variance so researchers do not feed degenerate features into models or misinterpret invariants. Published `v1.1.0` JSONL files remain immutable; all detected constant and single-non-null columns are documented in both the JSON Schemas (`schemas/*.schema.json`) and below:
    - **Strictly constant across 100% of rows in Split 01 (`5,506` rows)**:
-     - `role` = `"arbiter"` (`5,506/5,506`): all collected dispatch manifests during this 10-day window ran under the read-only/advisory `"arbiter"` role (`"executor"` and `"unknown"` remain in the schema enum for future releases).
-     - `singleflight_wait_s` = `0.0` (`5,506/5,506`): singleflight wait instrumentation was present in the schema, with zero coalescing wait recorded during the window.
-     - `captcha_paused` = `false` (`5,506/5,506`): zero collected manifests recorded a CAPTCHA pause event during the window.
-     - `pacer_throttled` = `false` (`5,506/5,506`): the manifest-level `account_pacer` summary flag was not populated on raw manifests even though per-worker `pacer_wait_s > 0` occurred in `1,834` of `5,506` rows (`62.75h` total pacer wait). Always use per-worker `pacer_wait_s`, not `pacer_throttled`, to measure pacing delay.
+     - `role` = `"arbiter"` (all `5,506` rows): all collected dispatch manifests during this 10-day window ran under the read-only/advisory `"arbiter"` role (`"executor"` and `"unknown"` remain in the schema enum for future releases).
+     - `singleflight_wait_s` = `0.0` (all `5,506` rows): singleflight wait instrumentation was present in the schema, with zero coalescing wait recorded during the window.
+     - `captcha_paused` = `false` (all `5,506` rows): zero collected manifests recorded a CAPTCHA pause event during the window.
+     - `pacer_throttled` = `false` (all `5,506` rows): the manifest-level `account_pacer` summary flag was not populated on raw manifests even though per-worker `pacer_wait_s > 0` occurred in `1,834` of `5,506` rows (`62.75h` total pacer wait). Always use per-worker `pacer_wait_s`, not `pacer_throttled`, to measure pacing delay.
    - **Strictly constant across 100% of rows in Split 05 (`21,711` rows)**:
-     - `is_test_record` = `false` (`21,711/21,711`): retained as an explicit production-purity invariant proving zero synthetic test records entered the production guardrail telemetry split.
+     - `is_test_record` = `false` (all `21,711` rows): retained as an explicit production-purity invariant proving zero synthetic test records entered the production guardrail telemetry split.
    - **Single non-null value + `null` in non-applicable rows (Splits 03 & 06)**:
      - Split 03 `airlock_leak_violations`: `0` across all `555` Airlock-instrumented rows (`null` on `163` uninstrumented baseline evals), confirming zero wire leaks.
      - Split 06 `subscription_tier`: `"SUBSCRIPTION_TIER_PRO_PLUS"` across all `115` `colab_gpu_job` rows (`null` on `11` `daily_ops_rollup` rows), reflecting a single Colab Pro+ tier.
@@ -172,7 +172,7 @@ Before releasing AgentOps-10D, an automated self-factchecking audit plus an inde
 - **Licenses**: Data, schemas, and documentation are released under **CC-BY-4.0** (`LICENSE-DATA`); extraction, verification, analysis, and test code under **Apache-2.0** (`LICENSE-CODE`; summary in `LICENSE`).
 - **Repository**: https://github.com/BlackBadHope/agentops-10d
 - **HuggingFace Hub**: https://huggingface.co/datasets/BlackHope/agentops-10d
-- **Zenodo Concept DOI**: `https://doi.org/10.5281/zenodo.25316448`
+- **Zenodo Concept DOI**: `https://doi.org/10.5281/zenodo.25316448` (resolves to `v1.1.0` version DOI `https://doi.org/10.5281/zenodo.25318036`)
 - **Versioning**: Immutable snapshot `v1.1.0` with full SHA-256 verification in `DATASET_MANIFEST.json` and cross-platform CI (`ubuntu-latest` + `windows-latest`, Python `3.10` & `3.12`).
 
 ---

@@ -80,7 +80,7 @@
     },
     "pacer_throttled": {
       "type": "boolean",
-      "description": "Manifest-level account_pacer summary flag. Constant single value (false) across all 5,506 rows in v1.1.0 because raw manifests logged per-worker pacing in pacer_wait_s (non-zero in 1,834 rows) without setting the top-level account_pacer summary flag."
+      "description": "Manifest-level pacer summary flag. Constant single value (false) across all 5,506 rows in v1.1.0 because raw manifests logged per-worker pacing wait delays (non-zero in 1,834 rows) without setting the top-level summary flag."
     }
   }
 }
