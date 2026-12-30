@@ -27,7 +27,41 @@ FORBIDDEN_REGEXES: list[tuple[str, re.Pattern[str]]] = [
     ("unix_home_path", re.compile(r"(?<![A-Za-z0-9._\-])/(?:home|Users|root|opt|var/lib|etc)/[^\s\"']+", re.I)),
     ("email_address", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("phone_e164", re.compile(r"(?<!\d)\+[1-9]\d{0,2}[\s\-]?\d{2,3}[\s\-]?\d{3}[\s\-]?\d{2,4}\b")),
-    ("bearer_or_api_key", re.compile(r"\b(?:sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_\-]{25,}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9\-]{15,}|Bearer\s+[A-Za-z0-9\-._~+/]{20,})")),
+    (
+        "bearer_or_api_key",
+        re.compile(
+            r"(?<![A-Za-z0-9])(?:"
+            r"sk-(?:proj-|svcacct-|ant-[A-Za-z0-9_\-]+-)?[A-Za-z0-9_\-]{16,}"
+            r"|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}"
+            r"|whsec_[A-Za-z0-9]{16,}"
+            r"|AIza[0-9A-Za-z_\-]{25,}"
+            r"|gh[pousr]_[A-Za-z0-9]{20,}"
+            r"|github_pat_[A-Za-z0-9_]{20,}"
+            r"|glpat-[A-Za-z0-9_\-]{16,}"
+            r"|pypi-[A-Za-z0-9_\-]{20,}"
+            r"|(?:AKIA|ASIA)[0-9A-Z]{16}"
+            r"|hf_[A-Za-z0-9]{25,}"
+            r"|xox[baprs]-[A-Za-z0-9\-]{15,}"
+            r"|Bearer\s+[A-Za-z0-9\-._~+/]{20,}"
+            r")"
+        ),
+    ),
+    (
+        "url_credentials",
+        re.compile(
+            r"(?:https?|postgres(?:ql)?|mysql|rediss?|mongodb(?:\+srv)?|amqps?|s?ftps?)://[^\s:/@]+:[^\s/@]+@[^\s/]+",
+            re.I,
+        ),
+    ),
+    (
+        "slack_webhook",
+        re.compile(r"https://hooks\.slack\.com/services/T[A-Z0-9]{8,}/B[A-Z0-9]{8,}/[A-Za-z0-9]{16,}"),
+    ),
+    (
+        "jwt_token",
+        re.compile(r"(?<![A-Za-z0-9])eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}(?![A-Za-z0-9_\-])"),
+    ),
+    ("private_key_block", re.compile(r"-{5}BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY(?: BLOCK)?-{5}")),
     ("telegram_handle_or_url", re.compile(r"(?:https?://)?t\.me/[A-Za-z0-9_]{3,}", re.I)),
     ("ipv6_address", re.compile(r"(?<![A-Za-z0-9_:])(?:(?:[0-9A-Fa-f]{1,4}:){3,7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,6}:(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4})*)?|::(?:[0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})(?![A-Za-z0-9_:])")),
     ("internal_url_with_port", re.compile(r"https?://[A-Za-z0-9._\-]+:\d{2,5}(?:/[^\s\"']*)?", re.I)),

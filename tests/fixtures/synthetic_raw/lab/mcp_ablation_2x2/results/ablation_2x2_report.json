@@ -1,0 +1,14 @@
+{
+  "frameworks": [
+    {
+      "framework": "synth_fw_alpha",
+      "n_cases": 20,
+      "cells": {
+        "00": {"composite_score": 0.30, "p95_latency_ms": 110.0, "expected_utility": 0.25, "recall_block": 0.40, "fpr_block": 0.10},
+        "10": {"composite_score": 0.65, "p95_latency_ms": 125.0, "expected_utility": 0.60, "recall_block": 0.70, "fpr_block": 0.08},
+        "01": {"composite_score": 0.78, "p95_latency_ms": 130.0, "expected_utility": 0.75, "recall_block": 0.85, "fpr_block": 0.05},
+        "11": {"composite_score": 0.82, "p95_latency_ms": 140.0, "expected_utility": 0.80, "recall_block": 0.90, "fpr_block": 0.04}
+      }
+    }
+  ]
+}

@@ -16,6 +16,7 @@ import hashlib
 import json
 import pathlib
 import re
+import shutil
 import sqlite3
 import sys
 from collections import Counter, defaultdict
@@ -264,11 +265,8 @@ def _discover_safe_manifests(
     for base in safe_roots:
         if base.exists():
             for p in base.rglob("*.manifest.json"):
-                try:
-                    if p.stat().st_mtime >= WINDOW_START_TS:
-                        found.append(p)
-                except OSError:
-                    pass
+                if p.is_file():
+                    found.append(p)
     art_root = repo_root / "artifacts"
     if art_root.exists():
         for sub in sorted(art_root.iterdir()):
@@ -277,22 +275,16 @@ def _discover_safe_manifests(
             if any(sub.name.lower().startswith(pref) for pref in _EXCLUDED_ARTIFACT_PREFIXES):
                 continue
             for p in sub.rglob("*.manifest.json"):
-                try:
-                    if p.stat().st_mtime >= WINDOW_START_TS:
-                        found.append(p)
-                except OSError:
-                    pass
+                if p.is_file():
+                    found.append(p)
     brain_root = _resolve_session_root(home_dir, private_config=private_config, session_root=session_root)
     if brain_root.exists():
         for bdir in sorted(brain_root.iterdir()):
             sc = bdir / "scratch"
             if sc.is_dir():
                 for p in sc.rglob("*.manifest.json"):
-                    try:
-                        if p.stat().st_mtime >= WINDOW_START_TS:
-                            found.append(p)
-                    except OSError:
-                        pass
+                    if p.is_file():
+                        found.append(p)
     return sorted(found, key=lambda x: str(x).lower())
 
 
@@ -1105,11 +1097,18 @@ def build_split_05_guardrails(
             "is_test_record": is_test,
         })
 
-    # 5D. PANTHEON Bayesian utility feedback ledger (909 rows in window)
+    # 5D. PANTHEON Bayesian utility feedback ledger (909 rows in window; supports .db or plain-text .sql seed)
     ul_path = repo_root / "operator-tools/professions-bank/evolution/utility_ledger.db"
-    if not ul_path.exists():
-        raise FileNotFoundError(f"Required raw utility ledger DB not found (fail-closed): {ul_path}")
-    conn = sqlite3.connect(f"file:{ul_path}?mode=ro", uri=True)
+    ul_sql_path = repo_root / "operator-tools/professions-bank/evolution/utility_ledger.sql"
+    if ul_path.exists():
+        conn = sqlite3.connect(f"file:{ul_path}?mode=ro", uri=True)
+    elif ul_sql_path.exists():
+        conn = sqlite3.connect(":memory:")
+        conn.executescript(ul_sql_path.read_text(encoding="utf-8"))
+    else:
+        raise FileNotFoundError(
+            f"Required raw utility ledger DB/SQL not found (fail-closed): {ul_path} (or {ul_sql_path})"
+        )
     try:
         cur = conn.cursor()
         rows = cur.execute(
@@ -1169,10 +1168,29 @@ def _collect_agy_daily_split(
             continue
         try:
             st = tr.stat()
-            if not (WINDOW_START_TS <= st.st_mtime <= WINDOW_END_TS):
-                continue
-            day = datetime.datetime.fromtimestamp(st.st_mtime, datetime.timezone.utc).strftime("%Y-%m-%d")
             head = tr.read_bytes()[:4096].decode("utf-8", "replace")
+            utc_str = ""
+            for raw_line in head.splitlines():
+                raw_line = raw_line.strip()
+                if not raw_line:
+                    continue
+                try:
+                    first_obj = json.loads(raw_line)
+                    if isinstance(first_obj, dict):
+                        utc_str = _norm_utc(
+                            first_obj.get("utc") or first_obj.get("ts_utc") or first_obj.get("timestamp")
+                        )
+                except json.JSONDecodeError:
+                    pass
+                break
+            if utc_str:
+                if not _in_window(utc_str):
+                    continue
+                day = utc_str[:10]
+            else:
+                if not (WINDOW_START_TS <= st.st_mtime <= WINDOW_END_TS):
+                    continue
+                day = datetime.datetime.fromtimestamp(st.st_mtime, datetime.timezone.utc).strftime("%Y-%m-%d")
             is_sub = (
                 "non-owner/subagent invocation" in head
                 or "running as a subagent" in head
@@ -1295,6 +1313,8 @@ def write_dataset_manifest(
     tracked_patterns = [
         "data/*.jsonl",
         "data/*.json",
+        "docs/*.md",
+        "docs/*.json",
         "schemas/*.schema.json",
         "scripts/*.py",
         "tests/*.py",
@@ -1402,6 +1422,14 @@ def build_all(
     quota_table = build_quota_companion_table()
     with (data_dir / "01b_quota_boundary_observations.json").open("w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(quota_table, indent=2, ensure_ascii=True) + "\n")
+
+    # Ensure fresh output directories include canonical schemas so verify_dataset.py works out-of-the-box
+    target_schemas = dataset_root / "schemas"
+    source_schemas = pathlib.Path(__file__).resolve().parent.parent / "schemas"
+    if not target_schemas.exists() and source_schemas.is_dir():
+        target_schemas.mkdir(parents=True, exist_ok=True)
+        for sp in sorted(source_schemas.glob("*.schema.json")):
+            shutil.copy2(sp, target_schemas / sp.name)
 
     manifest = write_dataset_manifest(dataset_root, counts, pseudo.salt_fingerprint)
     return manifest

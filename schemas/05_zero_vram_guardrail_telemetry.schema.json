@@ -49,6 +49,9 @@
     "flipped_count": {"type": ["integer", "null"], "minimum": 0},
     "card_id_sanitized": {"type": ["string", "null"]},
     "entity_hash": {"type": "string", "pattern": "^(?:msg|cid|run|cand)_[0-9a-f]{16}$"},
-    "is_test_record": {"type": "boolean"}
+    "is_test_record": {
+      "type": "boolean",
+      "description": "Production-purity flag indicating whether a row originated from a synthetic/test harness. Constant single value (false) across all 21,711 rows in v1.1.0, confirming an all-production zero-test-contamination invariant."
+    }
   }
 }

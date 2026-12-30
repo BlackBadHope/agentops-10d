@@ -1,0 +1,2 @@
+{"utc": "2026-12-10T11:22:33Z", "msg_id": "synth_msg_01", "onnx_action": "P0_CRITICAL_ALERT", "onnx_prio": "P0", "rule_prio": "P0", "p0_prob": 0.94, "urgency": 0.92, "ms": 3.2}
+{"utc": "2026-12-16T18:10:05Z", "msg_id": "synth_msg_02", "onnx_action": "P2_REGIONAL_WATCH", "onnx_prio": null, "rule_prio": "P2", "p0_prob": 0.08, "urgency": 0.31, "ms": 2.8}

@@ -46,14 +46,26 @@
     "backend_raw_class": {"type": "string", "minLength": 1},
     "host_pool": {"type": "string", "enum": ["medor_slot_pool", "web_slot_pool_a", "web_slot_pool_b", "api_cloud", "other_pool"]},
     "model_family": {"type": "string", "minLength": 1},
-    "role": {"type": "string", "enum": ["arbiter", "executor", "unknown"]},
+    "role": {
+      "type": "string",
+      "enum": ["arbiter", "executor", "unknown"],
+      "description": "Worker orchestration role. Constant single value ('arbiter') across all 5,506 rows in v1.1.0 because all collected dispatch manifests in the 10-day window ran under the advisory arbiter role; 'executor' and 'unknown' remain valid schema enum values for future snapshots."
+    },
     "output_mode": {"type": "string", "enum": ["audit", "codegen", "freeform", "unknown"]},
     "ok": {"type": "boolean"},
     "schema_ok": {"type": ["boolean", "null"]},
     "elapsed_s": {"type": "number", "minimum": 0},
     "gen_s": {"type": ["number", "null"], "minimum": 0},
-    "pacer_wait_s": {"type": "number", "minimum": 0},
-    "singleflight_wait_s": {"type": "number", "minimum": 0},
+    "pacer_wait_s": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Per-worker pacer wait delay in seconds (non-zero in 1,834 of 5,506 rows in v1.1.0, totaling 62.75h)."
+    },
+    "singleflight_wait_s": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Per-worker singleflight coalescing wait in seconds. Constant single value (0.0) across all 5,506 rows in v1.1.0 because no singleflight wait delay was emitted by workers during this 10-day window."
+    },
     "overhead_s": {"type": ["number", "null"], "minimum": 0},
     "non_gen_wait_s": {"type": ["number", "null"], "minimum": 0},
     "non_gen_wait_frac": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
@@ -62,7 +74,13 @@
     "run_total_workers": {"type": "integer", "minimum": 1},
     "run_ok_workers": {"type": "integer", "minimum": 0},
     "run_wall_s": {"type": "number", "minimum": 0},
-    "captcha_paused": {"type": "boolean"},
-    "pacer_throttled": {"type": "boolean"}
+    "captcha_paused": {
+      "type": "boolean",
+      "description": "Manifest-level flag indicating whether a CAPTCHA pause occurred. Constant single value (false) across all 5,506 rows in v1.1.0 because zero collected manifests triggered a CAPTCHA pause during this 10-day window."
+    },
+    "pacer_throttled": {
+      "type": "boolean",
+      "description": "Manifest-level pacer summary flag. Constant single value (false) across all 5,506 rows in v1.1.0 because raw manifests logged per-worker pacing wait delays (non-zero in 1,834 rows) without setting the top-level summary flag."
+    }
   }
 }
