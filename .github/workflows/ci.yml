@@ -31,8 +31,8 @@ jobs:
       - name: Verify schemas, parity, manifest SHA-256, and full-repo OPSEC/PII LEAKS=0
         run: python scripts/verify_dataset.py --skip-ner-offline-only
 
-      - name: Run offline regression, full-repo OPSEC, and negative PII fail-closed tests
-        run: python -m pytest tests/test_dataset_suite.py -k "not live_ner and not live_airlock_ner" -v
+      - name: Run full pytest suite on clean clone (skips optional local_ner tests when :18921 is absent)
+        run: python -m pytest -v
 
       - name: Run zero-dependency quickstart baseline analysis
         run: python scripts/quickstart_analysis.py

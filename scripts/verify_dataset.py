@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
@@ -409,6 +410,11 @@ def verify_dataset(
                 "airlock_leak_violations == 0",
                 "len(flags)",
                 "PANTHEON",
+                "local_ner",
+                "@pytest.mark.local_ner",
+                "AGENTOPS_AIRLOCK_NER_URL",
+                "pytest",
+                "pytest -m \"not local_ner\"",
             }
         )
 
@@ -619,7 +625,11 @@ def main(argv: list[str] | None = None) -> int:
         default=pathlib.Path(__file__).resolve().parent.parent,
         help="Root directory of the AgentOps-10D dataset package.",
     )
-    parser.add_argument("--ner-url", default="http://127.0.0.1:18921", help="Airlock NER v5 base URL.")
+    parser.add_argument(
+        "--ner-url",
+        default=os.environ.get("AGENTOPS_AIRLOCK_NER_URL", "http://127.0.0.1:18921"),
+        help="Airlock NER v5 base URL (or set AGENTOPS_AIRLOCK_NER_URL).",
+    )
     parser.add_argument(
         "--denylist",
         type=pathlib.Path,

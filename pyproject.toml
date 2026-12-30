@@ -28,3 +28,6 @@ py-modules = []
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+  "local_ner: tests requiring the optional local Airlock NER v5 service (default http://127.0.0.1:18921)",
+]

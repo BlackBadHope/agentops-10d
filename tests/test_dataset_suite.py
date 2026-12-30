@@ -6,6 +6,7 @@ entrypoints, and live Airlock NER v5 (http://127.0.0.1:18921/scan) — zero mock
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -34,12 +35,52 @@ from quickstart_analysis import run_analysis, wilson_ci95
 from verify_dataset import SPLIT_PAIRS, validate_record_against_schema, verify_dataset
 
 
-def test_real_dataset_passes_full_verification_with_live_ner() -> None:
-    """Full 5-gate verification on the built dataset including live :18921 Airlock NER."""
-    health = check_airlock_ner_health("http://127.0.0.1:18921")
-    assert health.get("ok") is True and health.get("ready") is True
+def _get_local_ner_url() -> str:
+    return os.environ.get("AGENTOPS_AIRLOCK_NER_URL", "http://127.0.0.1:18921").strip() or "http://127.0.0.1:18921"
 
-    rep = verify_dataset(DATASET_ROOT, ner_url="http://127.0.0.1:18921", require_ner=True, check_manifest=True)
+
+def _require_local_ner_or_skip() -> str:
+    """Return configured local Airlock NER URL if healthy, else skip cleanly with an explicit reason."""
+    ner_url = _get_local_ner_url()
+    try:
+        health = check_airlock_ner_health(ner_url, timeout_s=2.0)
+    except Exception as exc:
+        pytest.skip(f"Optional local Airlock NER v5 service unavailable at {ner_url} ({exc}); skipping local_ner test")
+    if not (health.get("ok") is True and health.get("ready") is True):
+        pytest.skip(f"Optional local Airlock NER v5 service not ready at {ner_url}: {health}; skipping local_ner test")
+    return ner_url
+
+
+def test_real_dataset_passes_offline_full_verification() -> None:
+    """Full offline verification (schemas, parity, manifest SHA-256, full-repo OPSEC LEAKS=0) on any clean clone."""
+    rep = verify_dataset(
+        DATASET_ROOT,
+        require_ner=False,
+        check_manifest=True,
+        check_docs=True,
+        check_repo_files=True,
+    )
+    assert rep["schema_errors"] == [], f"Schema errors: {rep['schema_errors'][:5]}"
+    assert rep["parity_errors"] == [], f"Parity errors: {rep['parity_errors'][:5]}"
+    assert rep["manifest_errors"] == [], f"Manifest errors: {rep['manifest_errors'][:5]}"
+    assert rep["deterministic_leaks"] == [], f"Deterministic leaks: {rep['deterministic_leaks'][:5]}"
+    assert rep["leaks_total"] == 0
+    assert rep["verdict"] == "PASS"
+
+    assert rep["split_row_counts"]["01_kahn_swarm_dispatch_traces.jsonl"] >= 5000
+    assert rep["split_row_counts"]["02_rsi_convergence_trajectories.jsonl"] >= 400
+    assert rep["split_row_counts"]["03_airlock_llm_arenas.jsonl"] >= 500
+    assert rep["split_row_counts"]["04_mcp_ablation_and_kpn_protocols.jsonl"] >= 2000
+    assert rep["split_row_counts"]["05_zero_vram_guardrail_telemetry.jsonl"] >= 20000
+    assert rep["split_row_counts"]["06_colab_ml_factory_and_daily_ops.jsonl"] >= 120
+
+
+@pytest.mark.local_ner
+def test_real_dataset_passes_full_verification_with_live_ner() -> None:
+    """Full 5-gate verification on the built dataset including optional live :18921 Airlock NER."""
+    ner_url = _require_local_ner_or_skip()
+
+    rep = verify_dataset(DATASET_ROOT, ner_url=ner_url, require_ner=True, check_manifest=True)
     assert rep["schema_errors"] == [], f"Schema errors: {rep['schema_errors'][:5]}"
     assert rep["parity_errors"] == [], f"Parity errors: {rep['parity_errors'][:5]}"
     assert rep["manifest_errors"] == [], f"Manifest errors: {rep['manifest_errors'][:5]}"
@@ -156,14 +197,16 @@ def test_build_read_jsonl_fails_closed_on_missing_required_file(tmp_path: pathli
         _read_jsonl(tmp_path / "does_not_exist.jsonl", required=True)
 
 
+@pytest.mark.local_ner
 def test_negative_live_airlock_ner_catches_person_name() -> None:
-    """Live :18921 Airlock NER MUST flag synthetic PERSON and LOGIN strings that regex alone cannot catch."""
+    """Optional live :18921 Airlock NER MUST flag synthetic PERSON and LOGIN strings that regex alone cannot catch."""
+    ner_url = _require_local_ner_or_skip()
     ner_res = scan_strings_airlock_ner(
         [
             "Contact Alice Vance regarding account review",
             "login alice_dev_01",
         ],
-        base_url="http://127.0.0.1:18921",
+        base_url=ner_url,
     )
     labels_hit = {f["label"] for f in ner_res["findings"]}
     assert "PERSON" in labels_hit, f"Live NER missed PERSON: {ner_res}"
