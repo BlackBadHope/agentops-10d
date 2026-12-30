@@ -7,7 +7,7 @@
     "end": "2026-12-17T02:10:00Z",
     "days": 10
   },
-  "built_utc": "2026-12-30T11:21:02Z",
+  "built_utc": "2026-12-30T11:22:08Z",
   "pseudonymization": {
     "algorithm": "HMAC-SHA256-domain-separated",
     "salt_commitment_sha256_16": "8718ff2daf35732d",
@@ -42,8 +42,8 @@
       "sha256": "51e009f50404d91aa3277678be2ad05e01c4a82b470b2681cdbabf8d3ab1c540"
     },
     "README.md": {
-      "bytes": 21759,
-      "sha256": "a9b46c520847b70117f9e49c25a8e0fa7791cbc43461237fc18d21cc655f3556"
+      "bytes": 21979,
+      "sha256": "f356c8f237ffe8a924b68751460f063b1c766b179ba08d166a8846e88330b3a0"
     },
     "data/01_kahn_swarm_dispatch_traces.jsonl": {
       "bytes": 3757479,
@@ -108,8 +108,8 @@
       "sha256": "3b8bae8fc630568efb135bb05d447b52a945effbee92876168d5c3f8da410225"
     },
     "scripts/anonymizer.py": {
-      "bytes": 21847,
-      "sha256": "f77f56832151020da121cb32c1352ffc9e4521dd6ac4ee71c974159a38af964b"
+      "bytes": 22224,
+      "sha256": "8474b0443ea064174d75256011594ccb946fd41eccfac628b5feaf93aeda61fd"
     },
     "scripts/build_dataset.py": {
       "bytes": 67169,
@@ -120,8 +120,8 @@
       "sha256": "2264738212113ace0060b9c7dd0ea31e1481fa356d99d9a60e5d0448b9be3841"
     },
     "scripts/verify_dataset.py": {
-      "bytes": 36303,
-      "sha256": "1f70e6f0b3108f51f5f65d7781f11b7edb5f75b859f23a16882cb38c276b271e"
+      "bytes": 36447,
+      "sha256": "0e4eb3bad71809231ae58b56bda6327b00f2685e1f2c18665b7f6ee4d65d7a27"
     },
     "tests/test_ao1_clean_clone.py": {
       "bytes": 5687,
@@ -134,6 +134,10 @@
     "tests/test_ao3_synthetic_build.py": {
       "bytes": 17588,
       "sha256": "274965831ac714f273c61af1d07ed017e26d6713600cc5d6fad474be4d2e50eb"
+    },
+    "tests/test_ao4_secret_scanner.py": {
+      "bytes": 4628,
+      "sha256": "f6fc24acb687ef721d88df9547170280639a343243b306454c061865e1c7dc49"
     },
     "tests/test_dataset_suite.py": {
       "bytes": 16050,

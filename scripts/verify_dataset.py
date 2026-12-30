@@ -498,6 +498,10 @@ def verify_dataset(
                 "role=\"arbiter\"",
                 "account_pacer",
                 "tests/fixtures/synthetic_raw",
+                "gitleaks",
+                "gitleaks git --redact",
+                "gitleaks dir --redact",
+                "fetch-depth: 0",
             }
         )
 

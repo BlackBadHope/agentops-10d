@@ -42,3 +42,37 @@ jobs:
           python scripts/build_dataset.py --source-root tests/fixtures/synthetic_raw --session-root tests/fixtures/synthetic_raw/sessions --dataset-root "${{ runner.temp }}/agentops_synth_build" --salt-hex 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
           python scripts/verify_dataset.py --dataset-root "${{ runner.temp }}/agentops_synth_build" --skip-ner-offline-only
           python scripts/quickstart_analysis.py --dataset-root "${{ runner.temp }}/agentops_synth_build"
+
+  secret-scan:
+    name: Independent Secret Scan (gitleaks full git history)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install checksum-verified gitleaks v8.30.1
+        run: |
+          GITLEAKS_VER="8.30.1"
+          GITLEAKS_SHA256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VER}/gitleaks_${GITLEAKS_VER}_linux_x64.tar.gz" -o gitleaks.tar.gz
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          chmod +x gitleaks
+          ./gitleaks version
+
+      - name: Scan full git history with gitleaks (--redact)
+        run: ./gitleaks git --redact --verbose --report-format json --report-path gitleaks-git-report.json
+
+      - name: Scan working tree with gitleaks (--redact)
+        run: ./gitleaks dir --redact --verbose --report-format json --report-path gitleaks-dir-report.json
+
+      - name: Upload redacted gitleaks reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-reports
+          path: |
+            gitleaks-git-report.json
+            gitleaks-dir-report.json
