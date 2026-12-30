@@ -203,9 +203,10 @@ ZENODO_DOI_RE = re.compile(r"^10\.5281/zenodo\.(\d+)$")
 
 
 def verify_doi_metadata(dataset_root: pathlib.Path) -> dict[str, Any]:
-    """Verify Concept DOI syntax and cross-file consistency across CITATION.cff, pyproject.toml, and README.md."""
+    """Verify Concept DOI and Version DOI syntax and cross-file consistency across metadata and proof snapshot."""
     root = dataset_root.resolve()
     sources: dict[str, list[str]] = {}
+    version_sources: dict[str, list[str]] = {}
     errors: list[str] = []
 
     cff_path = root / "CITATION.cff"
@@ -253,17 +254,80 @@ def verify_doi_metadata(dataset_root: pathlib.Path) -> dict[str, Any]:
         for dv in rm_concept_dois:
             if not ZENODO_DOI_RE.fullmatch(dv):
                 errors.append(f"README.md: invalid Zenodo DOI format {dv!r}")
+
+        rm_version_dois: list[str] = []
+        for m in re.finditer(r"version DOI(?:\*\*|\s)*:?\s*`?(?:https?://doi\.org/)?([^`\s),]+)`?", rm_txt, re.I):
+            rm_version_dois.append(m.group(1).strip())
+        version_sources["README.md"] = rm_version_dois
+        if not rm_version_dois:
+            errors.append("README.md: missing version DOI entry")
+        for vdv in rm_version_dois:
+            if not ZENODO_DOI_RE.fullmatch(vdv):
+                errors.append(f"README.md: invalid Zenodo version DOI format {vdv!r}")
     else:
         errors.append("Missing README.md")
+
+    snap_rel = "docs/doi_verification_snapshot.json"
+    snap_path = root / snap_rel
+    snap_obj: dict[str, Any] | None = None
+    if snap_path.is_file():
+        try:
+            parsed = json.loads(snap_path.read_text(encoding="utf-8"))
+            if not isinstance(parsed, dict):
+                errors.append(f"{snap_rel}: root must be a JSON object")
+            else:
+                snap_obj = parsed
+                snap_c = str((parsed.get("concept_doi") or {}).get("doi") or "").strip()
+                snap_v = str((parsed.get("version_doi") or {}).get("doi") or "").strip()
+                sources[snap_rel] = [snap_c] if snap_c else []
+                version_sources[snap_rel] = [snap_v] if snap_v else []
+                if not ZENODO_DOI_RE.fullmatch(snap_c):
+                    errors.append(f"{snap_rel}: invalid concept_doi.doi {snap_c!r}")
+                if not ZENODO_DOI_RE.fullmatch(snap_v):
+                    errors.append(f"{snap_rel}: invalid version_doi.doi {snap_v!r}")
+        except Exception as exc:
+            errors.append(f"{snap_rel}: failed to parse JSON ({exc})")
 
     all_dois = {d for vals in sources.values() for d in vals if d}
     if len(all_dois) > 1:
         errors.append(f"Mismatched Concept DOIs across metadata files: {sources}")
-    concept_doi = next(iter(all_dois)) if len(all_dois) == 1 and not errors else None
+    concept_doi = next(iter(all_dois)) if len(all_dois) == 1 else None
+
+    all_version_dois = {d for vals in version_sources.values() for d in vals if d}
+    if len(all_version_dois) > 1:
+        errors.append(f"Mismatched Version DOIs across metadata files: {version_sources}")
+    version_doi = next(iter(all_version_dois)) if len(all_version_dois) == 1 else None
+
+    if concept_doi and version_doi and concept_doi == version_doi:
+        errors.append(f"Concept DOI and Version DOI must be distinct: {concept_doi!r}")
+
+    if snap_obj is not None and concept_doi and version_doi:
+        expected_lic = str(snap_obj.get("expected_license_id") or "cc-by-4.0").strip() or "cc-by-4.0"
+        expected_ver = str((snap_obj.get("version_doi") or {}).get("version") or "v1.1.0").strip() or "v1.1.0"
+        for blk_key in ("concept_doi", "version_doi"):
+            blk = snap_obj.get(blk_key) or {}
+            h_api = blk.get("handle_api") or {}
+            z_api = blk.get("zenodo_api") or {}
+            if h_api.get("http_status") != 200 or h_api.get("responseCode") != 1:
+                errors.append(f"{snap_rel}: {blk_key}.handle_api must record http_status=200 and responseCode=1")
+            if z_api.get("http_status") != 200:
+                errors.append(f"{snap_rel}: {blk_key}.zenodo_api must record http_status=200")
+            rec_errs = validate_zenodo_record_metadata(
+                z_api.get("record"),
+                expected_concept_doi=concept_doi,
+                expected_version_doi=version_doi,
+                expected_license_id=expected_lic,
+                expected_version=expected_ver,
+            )
+            for re_err in rec_errs:
+                errors.append(f"{snap_rel} ({blk_key}): {re_err}")
+
     return {
-        "ok": len(errors) == 0 and concept_doi is not None,
-        "concept_doi": concept_doi,
+        "ok": len(errors) == 0 and concept_doi is not None and version_doi is not None,
+        "concept_doi": concept_doi if len(errors) == 0 else None,
+        "version_doi": version_doi if len(errors) == 0 else None,
         "sources": sources,
+        "version_sources": version_sources,
         "errors": errors,
     }
 
@@ -272,20 +336,33 @@ def validate_zenodo_record_metadata(
     record: Any,
     *,
     expected_concept_doi: str,
+    expected_version_doi: str | None = None,
     expected_title_substring: str = "AgentOps-10D",
     expected_repo_slug: str = "BlackBadHope/agentops-10d",
+    expected_license_id: str | None = None,
+    expected_version: str | None = None,
 ) -> list[str]:
-    """Validate a Zenodo API record JSON payload fail-closed against expected DOI, title, and repository."""
+    """Validate a Zenodo API record JSON payload fail-closed against expected DOIs, title, repo, license, and version."""
     errs: list[str] = []
     if not isinstance(record, dict) or not record:
         return ["Zenodo record payload is empty or not a JSON object"]
     conceptdoi = str(record.get("conceptdoi") or "").strip()
     version_doi = str(record.get("doi") or "").strip()
-    if conceptdoi != expected_concept_doi and version_doi != expected_concept_doi:
-        errs.append(
-            f"Zenodo record conceptdoi/doi mismatch: expected {expected_concept_doi!r}, "
-            f"got conceptdoi={conceptdoi!r}, doi={version_doi!r}"
-        )
+    if expected_version_doi is not None:
+        if conceptdoi != expected_concept_doi:
+            errs.append(
+                f"Zenodo record conceptdoi mismatch: expected {expected_concept_doi!r}, got {conceptdoi!r}"
+            )
+        if version_doi != expected_version_doi:
+            errs.append(
+                f"Zenodo record version doi mismatch: expected {expected_version_doi!r}, got {version_doi!r}"
+            )
+    else:
+        if conceptdoi != expected_concept_doi and version_doi != expected_concept_doi:
+            errs.append(
+                f"Zenodo record conceptdoi/doi mismatch: expected {expected_concept_doi!r}, "
+                f"got conceptdoi={conceptdoi!r}, doi={version_doi!r}"
+            )
     meta = record.get("metadata")
     if not isinstance(meta, dict):
         errs.append("Zenodo record missing `metadata` object")
@@ -300,20 +377,30 @@ def validate_zenodo_record_metadata(
     )
     if not rel_match:
         errs.append(f"Zenodo record related_identifiers do not reference {expected_repo_slug!r}")
+    if expected_license_id is not None:
+        lic_obj = meta.get("license")
+        lic_id = str(lic_obj.get("id") if isinstance(lic_obj, dict) else lic_obj or "").strip()
+        if lic_id.lower() != expected_license_id.strip().lower():
+            errs.append(f"Zenodo record license mismatch: expected {expected_license_id!r}, got {lic_id!r}")
+    if expected_version is not None:
+        rec_ver = str(meta.get("version") or "").strip()
+        if rec_ver != expected_version.strip():
+            errs.append(f"Zenodo record version mismatch: expected {expected_version!r}, got {rec_ver!r}")
     return errs
 
 
 def verify_doi_online(
     concept_doi: str,
     *,
+    version_doi: str | None = None,
     expected_title_substring: str = "AgentOps-10D",
     expected_repo_slug: str = "BlackBadHope/agentops-10d",
     timeout_s: float = 20.0,
 ) -> dict[str, Any]:
-    """Live online check of a Zenodo Concept DOI via doi.org Handle API and Zenodo Records API."""
+    """Live online check of Zenodo Concept DOI (and optional Version DOI) via doi.org Handle API and Zenodo Records API."""
     m = ZENODO_DOI_RE.fullmatch(concept_doi.strip())
     if not m:
-        return {"ok": False, "concept_doi": concept_doi, "errors": [f"Invalid Zenodo DOI: {concept_doi!r}"]}
+        return {"ok": False, "concept_doi": concept_doi, "version_doi": version_doi, "errors": [f"Invalid Zenodo DOI: {concept_doi!r}"]}
     rec_id = m.group(1)
     headers = {"User-Agent": "agentops-10d-verifier/1.1", "Accept": "application/json"}
     errors: list[str] = []
@@ -329,9 +416,9 @@ def verify_doi_online(
             handle_status = resp.status
             hdata = json.loads(resp.read().decode("utf-8", errors="replace"))
             if hdata.get("responseCode") != 1:
-                errors.append(f"DOI Handle API responseCode != 1: {hdata.get('responseCode')!r}")
+                errors.append(f"Concept DOI Handle API responseCode != 1: {hdata.get('responseCode')!r}")
     except Exception as exc:
-        errors.append(f"DOI Handle API lookup failed: {exc}")
+        errors.append(f"Concept DOI Handle API lookup failed: {exc}")
 
     try:
         zreq = urllib.request.Request(f"https://zenodo.org/api/records/{rec_id}", headers=headers)
@@ -345,21 +432,63 @@ def verify_doi_online(
                 validate_zenodo_record_metadata(
                     zdata,
                     expected_concept_doi=concept_doi,
+                    expected_version_doi=version_doi,
                     expected_title_substring=expected_title_substring,
                     expected_repo_slug=expected_repo_slug,
                 )
             )
     except Exception as exc:
-        errors.append(f"Zenodo API lookup failed: {exc}")
+        errors.append(f"Concept Zenodo API lookup failed: {exc}")
+
+    version_handle_status: int | None = None
+    version_zenodo_status: int | None = None
+    version_final_url: str | None = None
+    if version_doi is not None:
+        vm = ZENODO_DOI_RE.fullmatch(version_doi.strip())
+        if not vm:
+            errors.append(f"Invalid Zenodo Version DOI: {version_doi!r}")
+        else:
+            v_rec_id = vm.group(1)
+            try:
+                vhreq = urllib.request.Request(f"https://doi.org/api/handles/{version_doi}", headers=headers)
+                with urllib.request.urlopen(vhreq, timeout=timeout_s) as resp:
+                    version_handle_status = resp.status
+                    vhdata = json.loads(resp.read().decode("utf-8", errors="replace"))
+                    if vhdata.get("responseCode") != 1:
+                        errors.append(f"Version DOI Handle API responseCode != 1: {vhdata.get('responseCode')!r}")
+            except Exception as exc:
+                errors.append(f"Version DOI Handle API lookup failed: {exc}")
+
+            try:
+                vzreq = urllib.request.Request(f"https://zenodo.org/api/records/{v_rec_id}", headers=headers)
+                with urllib.request.urlopen(vzreq, timeout=timeout_s) as resp:
+                    version_zenodo_status = resp.status
+                    version_final_url = resp.geturl()
+                    vzdata = json.loads(resp.read().decode("utf-8", errors="replace"))
+                    errors.extend(
+                        validate_zenodo_record_metadata(
+                            vzdata,
+                            expected_concept_doi=concept_doi,
+                            expected_version_doi=version_doi,
+                            expected_title_substring=expected_title_substring,
+                            expected_repo_slug=expected_repo_slug,
+                        )
+                    )
+            except Exception as exc:
+                errors.append(f"Version Zenodo API lookup failed: {exc}")
 
     return {
         "ok": len(errors) == 0,
         "concept_doi": concept_doi,
+        "version_doi": version_doi,
         "resolved_version_doi": resolved_doi,
         "resolved_version": resolved_version,
         "final_url": final_url,
         "handle_status": handle_status,
         "zenodo_status": zenodo_status,
+        "version_handle_status": version_handle_status,
+        "version_zenodo_status": version_zenodo_status,
+        "version_final_url": version_final_url,
         "errors": errors,
     }
 
@@ -921,8 +1050,10 @@ def main(argv: list[str] | None = None) -> int:
         denylist_path=args.denylist,
     )
     if args.check_doi_online:
-        concept_doi = (rep.get("doi_metadata") or {}).get("concept_doi") or ""
-        online_res = verify_doi_online(concept_doi)
+        doi_meta = rep.get("doi_metadata") or {}
+        concept_doi = doi_meta.get("concept_doi") or ""
+        version_doi = doi_meta.get("version_doi") or None
+        online_res = verify_doi_online(concept_doi, version_doi=version_doi)
         rep["doi_online"] = online_res
         if not online_res.get("ok"):
             rep["parity_errors"].extend(f"DOI online: {e}" for e in online_res.get("errors") or [])

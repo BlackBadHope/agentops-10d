@@ -54,7 +54,7 @@ configs:
 
 All **30,918 records** across **6 schema-validated JSONL splits** are cryptographically pseudonymized (domain-separated HMAC-SHA256 with an unpublished release salt) and verified to **`LEAKS=0`** across the **entire repository** (data, schemas, scripts, tests, documentation, and CI workflows) by both a deterministic OPSEC/PII scanner and a live neural NER model (`AirlockQATv5-MiniLM-INT8Emb`).
 
-> **Namespace & Provenance Note**: `BlackBadHope` (GitHub: [BlackBadHope/agentops-10d](https://github.com/BlackBadHope/agentops-10d)) and `BlackHope` (HuggingFace: [BlackHope/agentops-10d](https://huggingface.co/datasets/BlackHope/agentops-10d)) are the same maintainer and immutable release snapshot, anchored by Zenodo Concept DOI `10.5281/zenodo.25316448` (resolving to `v1.1.0` version DOI `10.5281/zenodo.25318036`) and `DATASET_MANIFEST.json` SHA-256 digests.
+> **Namespace & Provenance Note**: `BlackBadHope` (GitHub: [BlackBadHope/agentops-10d](https://github.com/BlackBadHope/agentops-10d)) and `BlackHope` (HuggingFace: [BlackHope/agentops-10d](https://huggingface.co/datasets/BlackHope/agentops-10d)) are the same maintainer and immutable release snapshot, anchored by Zenodo Concept DOI `10.5281/zenodo.25316448` (resolving to `v1.1.0` version DOI `10.5281/zenodo.25318036`; see [DOI verification proof](docs/DOI_VERIFICATION_PROOF.md)) and `DATASET_MANIFEST.json` SHA-256 digests.
 
 ---
 
@@ -173,7 +173,7 @@ Before releasing AgentOps-10D, an automated self-factchecking audit plus an inde
 - **Licenses**: Data, schemas, and documentation are released under **CC-BY-4.0** (`LICENSE-DATA`); extraction, verification, analysis, and test code under **Apache-2.0** (`LICENSE-CODE`; summary in `LICENSE`).
 - **Repository**: https://github.com/BlackBadHope/agentops-10d
 - **HuggingFace Hub**: https://huggingface.co/datasets/BlackHope/agentops-10d
-- **Zenodo Concept DOI**: `https://doi.org/10.5281/zenodo.25316448` (resolves to `v1.1.0` version DOI `https://doi.org/10.5281/zenodo.25318036`)
+- **Zenodo Concept DOI**: `https://doi.org/10.5281/zenodo.25316448` (resolves to `v1.1.0` version DOI `https://doi.org/10.5281/zenodo.25318036`; live Handle API + Zenodo API verification proof in [docs/DOI_VERIFICATION_PROOF.md](docs/DOI_VERIFICATION_PROOF.md))
 - **Versioning**: Immutable snapshot `v1.1.0` with full SHA-256 verification in `DATASET_MANIFEST.json` and cross-platform CI (`ubuntu-latest` + `windows-latest`, Python `3.10` & `3.12`).
 
 ---

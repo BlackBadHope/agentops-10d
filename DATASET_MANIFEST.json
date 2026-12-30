@@ -7,7 +7,7 @@
     "end": "2026-12-17T02:10:00Z",
     "days": 10
   },
-  "built_utc": "2026-12-30T14:13:23Z",
+  "built_utc": "2026-12-30T20:57:28Z",
   "pseudonymization": {
     "algorithm": "HMAC-SHA256-domain-separated",
     "salt_commitment_sha256_16": "8718ff2daf35732d",
@@ -42,8 +42,8 @@
       "sha256": "51e009f50404d91aa3277678be2ad05e01c4a82b470b2681cdbabf8d3ab1c540"
     },
     "README.md": {
-      "bytes": 22439,
-      "sha256": "1b6827358758780c950a2d1067691c837825c3e59bdca2254cfd0bf11c0a701a"
+      "bytes": 22618,
+      "sha256": "01af698c40363eaca67462c5ec29b1a79dbd934827ef26d07a9dd1db3b343612"
     },
     "data/01_kahn_swarm_dispatch_traces.jsonl": {
       "bytes": 3757479,
@@ -79,6 +79,14 @@
       "sha256": "349eb28e6942c1a408eddf77e61319c41bd3f992a75e4f8968945b71dd089447",
       "rows": 126
     },
+    "docs/DOI_VERIFICATION_PROOF.md": {
+      "bytes": 5086,
+      "sha256": "42d8c8b446f9fd2100f801a09e199f796132b4171fff14b72c09798bf62868e4"
+    },
+    "docs/doi_verification_snapshot.json": {
+      "bytes": 5234,
+      "sha256": "ccdda2328f268a8d347b398ccbdb07723ba5068c6a02b5263fc0c60b69a7c477"
+    },
     "pyproject.toml": {
       "bytes": 916,
       "sha256": "330a4bfa14a70469e4c40abe5e8a8653bba3a5a1af20d54557fd47f65b67972e"
@@ -112,16 +120,16 @@
       "sha256": "1cf4f15ee4e75eb140286ad6562b129ff0b743b42069e1e44b1a11482f52dd4c"
     },
     "scripts/build_dataset.py": {
-      "bytes": 67169,
-      "sha256": "3974c36917c674aecb7ca5d73968b6db22b2e2bc7268938e66b96bbf88f8b891"
+      "bytes": 67213,
+      "sha256": "f1bc801bfa9f78a768d87b874550bf9ae746cd3c5e1a9482aa72427f12c20ee2"
     },
     "scripts/quickstart_analysis.py": {
       "bytes": 18150,
       "sha256": "2264738212113ace0060b9c7dd0ea31e1481fa356d99d9a60e5d0448b9be3841"
     },
     "scripts/verify_dataset.py": {
-      "bytes": 44661,
-      "sha256": "6891cec4d02c9bb56cb5117241847f6ed1a0a78857f390bfa70ce76f17c1c6c2"
+      "bytes": 51812,
+      "sha256": "64dd220d5caa1b5ed8b3fde099a46b2c563a0afa33b9cdce28d5580e2ba9af6c"
     },
     "tests/test_ao1_clean_clone.py": {
       "bytes": 5687,
@@ -142,6 +150,10 @@
     "tests/test_ao5_doi_metadata.py": {
       "bytes": 6285,
       "sha256": "c5317f897545b265e83517ab8de4063d4ea3d995e46f0f2f5a1cbc71d34b3bdd"
+    },
+    "tests/test_ao6_version_doi_proof.py": {
+      "bytes": 12723,
+      "sha256": "cda01a274234a32abd5e5d221873cc24c98a38f27881bb79a918ed86f1dee0e1"
     },
     "tests/test_ao_r2_boundary.py": {
       "bytes": 7441,

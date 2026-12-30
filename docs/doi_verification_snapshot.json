@@ -1,0 +1,137 @@
+{
+  "schema": "agentops-10d.doi_verification_snapshot.v1",
+  "verified_utc": "2026-12-30T20:56:20Z",
+  "repository_slug": "BlackBadHope/agentops-10d",
+  "expected_tag_url": "https://github.com/BlackBadHope/agentops-10d/tree/v1.1.0",
+  "expected_title": "AgentOps-10D: Ten-Day Production Telemetry of Multi-Agent Swarm Orchestration, Blind Adversarial Verification, and Zero-VRAM Guardrails",
+  "expected_license_id": "cc-by-4.0",
+  "concept_doi": {
+    "doi": "10.5281/zenodo.25316448",
+    "doi_url": "https://doi.org/10.5281/zenodo.25316448",
+    "record_id": 25316448,
+    "handle_api": {
+      "url": "https://doi.org/api/handles/10.5281/zenodo.25316448",
+      "http_status": 200,
+      "responseCode": 1,
+      "handle": "10.5281/zenodo.25316448",
+      "resolved_url": "https://zenodo.org/doi/10.5281/zenodo.25316448",
+      "timestamp": "2026-12-17T05:46:20Z"
+    },
+    "zenodo_api": {
+      "url": "https://zenodo.org/api/records/25316448",
+      "final_url": "https://zenodo.org/api/records/25318036",
+      "http_status": 200,
+      "record": {
+        "id": 25318036,
+        "doi": "10.5281/zenodo.25318036",
+        "conceptrecid": "25316448",
+        "conceptdoi": "10.5281/zenodo.25316448",
+        "doi_url": "https://doi.org/10.5281/zenodo.25318036",
+        "created": "2026-12-17T06:50:56.121759+00:00",
+        "modified": "2026-12-17T06:50:56.321574+00:00",
+        "revision": 3,
+        "metadata": {
+          "title": "AgentOps-10D: Ten-Day Production Telemetry of Multi-Agent Swarm Orchestration, Blind Adversarial Verification, and Zero-VRAM Guardrails",
+          "doi": "10.5281/zenodo.25318036",
+          "version": "v1.1.0",
+          "publication_date": "2026-12-17",
+          "access_right": "open",
+          "license": {
+            "id": "cc-by-4.0"
+          },
+          "resource_type": {
+            "title": "Software",
+            "type": "software"
+          },
+          "related_identifiers": [
+            {
+              "identifier": "https://github.com/BlackBadHope/agentops-10d/tree/v1.1.0",
+              "relation": "isSupplementTo",
+              "resource_type": "software",
+              "scheme": "url"
+            }
+          ]
+        },
+        "files": [
+          {
+            "key": "BlackBadHope/agentops-10d-v1.1.0.zip",
+            "size": 1182485,
+            "checksum": "md5:632992516476b645c95184bba72aab1b"
+          }
+        ]
+      }
+    }
+  },
+  "version_doi": {
+    "doi": "10.5281/zenodo.25318036",
+    "doi_url": "https://doi.org/10.5281/zenodo.25318036",
+    "record_id": 25318036,
+    "version": "v1.1.0",
+    "handle_api": {
+      "url": "https://doi.org/api/handles/10.5281/zenodo.25318036",
+      "http_status": 200,
+      "responseCode": 1,
+      "handle": "10.5281/zenodo.25318036",
+      "resolved_url": "https://zenodo.org/doi/10.5281/zenodo.25318036",
+      "timestamp": "2026-12-17T06:50:56Z"
+    },
+    "zenodo_api": {
+      "url": "https://zenodo.org/api/records/25318036",
+      "final_url": "https://zenodo.org/api/records/25318036",
+      "http_status": 200,
+      "record": {
+        "id": 25318036,
+        "doi": "10.5281/zenodo.25318036",
+        "conceptrecid": "25316448",
+        "conceptdoi": "10.5281/zenodo.25316448",
+        "doi_url": "https://doi.org/10.5281/zenodo.25318036",
+        "created": "2026-12-17T06:50:56.121759+00:00",
+        "modified": "2026-12-17T06:50:56.321574+00:00",
+        "revision": 3,
+        "metadata": {
+          "title": "AgentOps-10D: Ten-Day Production Telemetry of Multi-Agent Swarm Orchestration, Blind Adversarial Verification, and Zero-VRAM Guardrails",
+          "doi": "10.5281/zenodo.25318036",
+          "version": "v1.1.0",
+          "publication_date": "2026-12-17",
+          "access_right": "open",
+          "license": {
+            "id": "cc-by-4.0"
+          },
+          "resource_type": {
+            "title": "Software",
+            "type": "software"
+          },
+          "related_identifiers": [
+            {
+              "identifier": "https://github.com/BlackBadHope/agentops-10d/tree/v1.1.0",
+              "relation": "isSupplementTo",
+              "resource_type": "software",
+              "scheme": "url"
+            }
+          ]
+        },
+        "files": [
+          {
+            "key": "BlackBadHope/agentops-10d-v1.1.0.zip",
+            "size": 1182485,
+            "checksum": "md5:632992516476b645c95184bba72aab1b"
+          }
+        ]
+      }
+    },
+    "html_landing_page": {
+      "doi_resolver_url": "https://doi.org/10.5281/zenodo.25318036",
+      "zenodo_record_url": "https://zenodo.org/records/25318036",
+      "http_status": 200,
+      "final_url": "https://zenodo.org/records/25318036",
+      "html_title": "AgentOps-10D: Ten-Day Production Telemetry of Multi-Agent Swarm Orchestration, Blind Adversarial Verification, and Zero-VRAM Guardrails | Zenodo"
+    }
+  },
+  "reproducible_commands": [
+    "python scripts/verify_dataset.py --skip-ner-offline-only --check-doi-online",
+    "curl -fsSL https://doi.org/api/handles/10.5281/zenodo.25318036",
+    "curl -fsSL https://zenodo.org/api/records/25318036",
+    "curl -fsSL https://doi.org/api/handles/10.5281/zenodo.25316448",
+    "curl -fsSL https://zenodo.org/api/records/25316448"
+  ]
+}

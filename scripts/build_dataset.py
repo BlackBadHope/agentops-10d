@@ -1313,6 +1313,8 @@ def write_dataset_manifest(
     tracked_patterns = [
         "data/*.jsonl",
         "data/*.json",
+        "docs/*.md",
+        "docs/*.json",
         "schemas/*.schema.json",
         "scripts/*.py",
         "tests/*.py",
