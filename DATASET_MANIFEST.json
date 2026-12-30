@@ -7,7 +7,7 @@
     "end": "2026-12-17T02:10:00Z",
     "days": 10
   },
-  "built_utc": "2026-12-30T11:44:15Z",
+  "built_utc": "2026-12-30T14:13:23Z",
   "pseudonymization": {
     "algorithm": "HMAC-SHA256-domain-separated",
     "salt_commitment_sha256_16": "8718ff2daf35732d",
@@ -108,8 +108,8 @@
       "sha256": "365cfe9b4bd5dc07e67bd8fcb8f0611f806b0f1d4948f760d711c028124cdd2a"
     },
     "scripts/anonymizer.py": {
-      "bytes": 22907,
-      "sha256": "6cce7697fa62bbf317aea2933034a5744763e261356176904b07289bca0d6c97"
+      "bytes": 22959,
+      "sha256": "1cf4f15ee4e75eb140286ad6562b129ff0b743b42069e1e44b1a11482f52dd4c"
     },
     "scripts/build_dataset.py": {
       "bytes": 67169,
@@ -142,6 +142,10 @@
     "tests/test_ao5_doi_metadata.py": {
       "bytes": 6285,
       "sha256": "c5317f897545b265e83517ab8de4063d4ea3d995e46f0f2f5a1cbc71d34b3bdd"
+    },
+    "tests/test_ao_r2_boundary.py": {
+      "bytes": 7441,
+      "sha256": "e478cdc9a7b6ccf22c1f4b282052aea3c4b2c8525fa3f861f79f6b8621e38a9a"
     },
     "tests/test_ao_verifier_hardening.py": {
       "bytes": 8972,

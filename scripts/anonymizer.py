@@ -30,7 +30,7 @@ FORBIDDEN_REGEXES: list[tuple[str, re.Pattern[str]]] = [
     (
         "bearer_or_api_key",
         re.compile(
-            r"\b(?:"
+            r"(?<![A-Za-z0-9])(?:"
             r"sk-(?:proj-|svcacct-|ant-[A-Za-z0-9_\-]+-)?[A-Za-z0-9_\-]{16,}"
             r"|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}"
             r"|whsec_[A-Za-z0-9]{16,}"
@@ -49,7 +49,7 @@ FORBIDDEN_REGEXES: list[tuple[str, re.Pattern[str]]] = [
     (
         "url_credentials",
         re.compile(
-            r"(?:https?|postgres(?:ql)?|mysql|redis|mongodb(?:\+srv)?|amqp|ftp)://[^\s:/@]+:[^\s/@]+@[^\s/]+",
+            r"(?:https?|postgres(?:ql)?|mysql|rediss?|mongodb(?:\+srv)?|amqps?|s?ftps?)://[^\s:/@]+:[^\s/@]+@[^\s/]+",
             re.I,
         ),
     ),
@@ -59,7 +59,7 @@ FORBIDDEN_REGEXES: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "jwt_token",
-        re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\b"),
+        re.compile(r"(?<![A-Za-z0-9])eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}(?![A-Za-z0-9_\-])"),
     ),
     ("private_key_block", re.compile(r"-{5}BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY(?: BLOCK)?-{5}")),
     ("telegram_handle_or_url", re.compile(r"(?:https?://)?t\.me/[A-Za-z0-9_]{3,}", re.I)),
