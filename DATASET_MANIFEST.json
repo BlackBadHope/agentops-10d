@@ -116,8 +116,8 @@
       "sha256": "365cfe9b4bd5dc07e67bd8fcb8f0611f806b0f1d4948f760d711c028124cdd2a"
     },
     "scripts/anonymizer.py": {
-      "bytes": 22959,
-      "sha256": "1cf4f15ee4e75eb140286ad6562b129ff0b743b42069e1e44b1a11482f52dd4c"
+      "bytes": 22976,
+      "sha256": "77f0fd9fb087ebd4f677178a21346485a8582520cd929c4b1406cad8c994ac33"
     },
     "scripts/build_dataset.py": {
       "bytes": 67213,

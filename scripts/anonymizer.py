@@ -78,7 +78,7 @@ FORBIDDEN_LITERALS: tuple[str, ...] = ()
 BENIGN_IPV4_ALLOWLIST: frozenset[str] = frozenset({"127.0.0.1", "0.0.0.0"})
 
 _LOOPBACK_URL_RE = re.compile(r"^https?://(?:127\.0\.0\.1|localhost):\d{2,5}(?:/[^\s\"']*)?$", re.I)
-_CI_ACTION_REF_RE = re.compile(r"^[a-z0-9._\-]+@v\d+(?:\.\d+)*$", re.I)
+_CI_ACTION_REF_RE = re.compile(r"^[a-z0-9._\-]+@(?:v\d+(?:\.\d+)*|[0-9a-f]{40})$", re.I)
 
 # Generic canonical action & priority normalization for Split 05 safety triage.
 # Environment-specific raw labels (if any) are merged from AGENTOPS_PRIVATE_DENYLIST_PATH.
