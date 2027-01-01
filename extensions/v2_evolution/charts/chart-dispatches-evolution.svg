@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="c1-title c1-desc">
+  <title id="c1-title">Daily Persistent Fleet Dispatches and Active Worker Slots (Dec 12, 2026 to Jan 1, 2027)</title>
+  <desc id="c1-desc">Bar chart of daily task dispatches climbing from 7/day to 4,533/day peak on Dec 31, with worker slot scaling line from 11 to 33 slots.</desc>
+  <defs>
+    <linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.30"/>
+    </linearGradient>
+    <pattern id="hatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#10b981" stroke-width="2" stroke-opacity="0.65"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="960" height="420" rx="12" fill="#080f1d" stroke="#1e2d45" stroke-width="1"/>
+  <text x="24" y="30" fill="#e6edf7" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Daily Fleet Dispatches &amp; Worker Slot Scale-Up (35,114 Dispatches · 0 Shift Errors)</text>
+  <text x="24" y="49" fill="#8ba0be" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">2026-12-12 to 2027-01-01 UTC · Full 24h UTC days (Jan 1 hatched = partial day 00:00–06:45 UTC)</text>
+  <rect x="655" y="18" width="12" height="12" rx="2" fill="url(#gBar)"/>
+  <text x="673" y="28" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="11">Dispatches / day</text>
+  <line x1="796" y1="24" x2="816" y2="24" stroke="#f59e0b" stroke-width="2.5"/>
+  <circle cx="806" cy="24" r="3" fill="#f59e0b"/>
+  <text x="822" y="28" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="11">Worker slots</text>
+  <line x1="68" y1="354.0" x2="904" y2="354.0" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="358.0" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">0</text>
+  <line x1="68" y1="298.8" x2="904" y2="298.8" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="302.8" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">1,000</text>
+  <line x1="68" y1="243.6" x2="904" y2="243.6" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="247.6" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">2,000</text>
+  <line x1="68" y1="188.4" x2="904" y2="188.4" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="192.4" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">3,000</text>
+  <line x1="68" y1="133.2" x2="904" y2="133.2" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="137.2" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">4,000</text>
+  <line x1="68" y1="78.0" x2="904" y2="78.0" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="82.0" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">5,000</text>
+  <text x="914" y="358.0" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10.5">0</text>
+  <text x="914" y="279.1" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10.5">10</text>
+  <text x="914" y="200.3" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10.5">20</text>
+  <text x="914" y="121.4" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10.5">30</text>
+  <line x1="107.8" y1="68" x2="107.8" y2="354" stroke="#3b82f6" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.7"/>
+  <text x="111.8" y="65" fill="#3b82f6" font-family="ui-monospace, monospace" font-size="10" font-weight="600">v4.0 MCP-Only</text>
+  <line x1="426.3" y1="68" x2="426.3" y2="354" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.7"/>
+  <text x="430.3" y="65" fill="#a78bfa" font-family="ui-monospace, monospace" font-size="10" font-weight="600">v5.0 Multi-Slot</text>
+  <line x1="705.0" y1="68" x2="705.0" y2="354" stroke="#10b981" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.7"/>
+  <text x="709.0" y="65" fill="#10b981" font-family="ui-monospace, monospace" font-size="10" font-weight="600">v6.0 Stagger</text>
+  <line x1="824.4" y1="68" x2="824.4" y2="354" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.7"/>
+  <text x="828.4" y="65" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10" font-weight="600">v7.0 4x+XYZ</text>
+  <rect x="75.6" y="354.0" width="24.7" height="1.0" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="87.9" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-12</text>
+  <rect x="115.4" y="353.6" width="24.7" height="1.0" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <rect x="155.2" y="336.7" width="24.7" height="17.3" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="167.5" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-14</text>
+  <rect x="195.0" y="327.5" width="24.7" height="26.5" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <rect x="234.8" y="270.3" width="24.7" height="83.7" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="247.1" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-16</text>
+  <rect x="274.6" y="239.8" width="24.7" height="114.2" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="287.0" y="233.8" text-anchor="middle" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10" font-weight="700">2,069</text>
+  <rect x="314.4" y="347.8" width="24.7" height="6.2" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="326.8" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-18</text>
+  <rect x="354.2" y="349.1" width="24.7" height="4.9" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <rect x="394.0" y="341.0" width="24.7" height="13.0" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="406.4" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-20</text>
+  <rect x="433.8" y="273.5" width="24.7" height="80.5" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <rect x="473.7" y="273.5" width="24.7" height="80.5" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="486.0" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-22</text>
+  <rect x="513.5" y="335.7" width="24.7" height="18.3" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <rect x="553.3" y="153.0" width="24.7" height="201.0" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="565.6" y="147.0" text-anchor="middle" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10" font-weight="700">3,641</text>
+  <text x="565.6" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-24</text>
+  <rect x="593.1" y="218.3" width="24.7" height="135.7" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <rect x="632.9" y="188.2" width="24.7" height="165.8" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="645.2" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-26</text>
+  <rect x="672.7" y="193.7" width="24.7" height="160.3" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <rect x="712.5" y="154.9" width="24.7" height="199.1" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="724.9" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-28</text>
+  <rect x="752.3" y="129.8" width="24.7" height="224.2" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="764.7" y="123.8" text-anchor="middle" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10" font-weight="700">4,061</text>
+  <rect x="792.1" y="234.4" width="24.7" height="119.6" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="804.5" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-30</text>
+  <rect x="831.9" y="103.8" width="24.7" height="250.2" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
+  <text x="844.3" y="97.8" text-anchor="middle" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10" font-weight="700">4,533</text>
+  <rect x="871.8" y="317.0" width="24.7" height="37.0" rx="3" fill="url(#hatch)" stroke="#10b981" stroke-width="1"/>
+  <text x="884.1" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">01-01*</text>
+  <polyline fill="none" stroke="#f59e0b" stroke-width="2.2" points="207.3,251.5 247.1,251.5 287.0,251.5 326.8,251.5 366.6,267.3 406.4,267.3 446.2,267.3 486.0,267.3 525.8,267.3 565.6,267.3 605.4,267.3 645.2,267.3 685.0,267.3 724.9,267.3 764.7,141.1 804.5,93.8 844.3,93.8"/>
+  <circle cx="207.3" cy="251.5" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="247.1" cy="251.5" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="287.0" cy="251.5" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="326.8" cy="251.5" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="366.6" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="406.4" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="446.2" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="486.0" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="525.8" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="565.6" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="605.4" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="645.2" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="685.0" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="724.9" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="764.7" cy="141.1" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="804.5" cy="93.8" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <text x="804.5" y="84.8" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10" font-weight="700">33 slots</text>
+  <circle cx="844.3" cy="93.8" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
+  <text x="68" y="406" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">Source: append-only hash-chained fleet ledger (105,999 events) &amp; 4,675 completed worker shifts · PoR pass rate 99.44% (3,938/3,960)</text>
+</svg>

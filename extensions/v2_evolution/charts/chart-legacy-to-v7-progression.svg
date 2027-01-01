@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" role="img" aria-labelledby="c3-title c3-desc">
+  <title id="c3-title">Four-Era Architecture Progression Scorecard (Legacy v2 to v7)</title>
+  <desc id="c3-desc">Four-era engineering scorecard: Legacy v2-v3 browser tabs (43.7% matched non-gen wait, session fragility), v4-v5 initial MCP bus (77.6%-80.1% non-gen queue/pacer wait on Dec 14-17, 4.85% 409 peak), v6 fair-share stagger (0.08% 409 floor, 81,484 calls/day), and v7 (504.1 tok/s peak, real old-vs-new replay verified, 100% projection contract).</desc>
+  <rect width="960" height="370" rx="14" fill="#0b1322" stroke="#1e2d47" stroke-width="1.2"/>
+  <text x="28" y="34" fill="#e6edf7" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Architecture Progression — Legacy v2 to Current Live v7 (Honest Attribution)</text>
+  <text x="28" y="54" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="11">Snapshot 2027-01-01T07:26:04Z · Every number verified against agentops-10d (Split 01) and live WAL ledgers</text>
+
+  <!-- Card 1: Legacy v2-v3 -->
+  <rect x="24" y="74" width="218" height="270" rx="10" fill="#111a2c" stroke="#472834" stroke-width="1.2"/>
+  <rect x="24" y="74" width="218" height="28" rx="10" fill="#2a1520"/>
+  <text x="38" y="92" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">LEGACY v2–v3 · RETIRED</text>
+  <text x="38" y="122" fill="#e6edf7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700">Browser Tabs &amp; Legacy DB</text>
+  <text x="38" y="138" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">Nov – Dec 13, 2026</text>
+  <line x1="38" y1="150" x2="226" y2="150" stroke="#24324a" stroke-width="1"/>
+  <text x="38" y="170" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Non-Gen Wait (matched)</text>
+  <text x="226" y="170" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">43.7%</text>
+  <text x="38" y="185" fill="#64748b" font-family="ui-monospace, monospace" font-size="8.5">(43.3% pre-Dec 14; n=2,113)</text>
+  <text x="38" y="210" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Failure Mode</text>
+  <text x="226" y="210" text-anchor="end" fill="#f87171" font-family="ui-monospace, monospace" font-size="10" font-weight="700">Tab/CAPTCHA</text>
+  <text x="38" y="236" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Legacy Queue DB</text>
+  <text x="226" y="236" text-anchor="end" fill="#f87171" font-family="ui-monospace, monospace" font-size="10" font-weight="700">Static / Dead</text>
+  <text x="38" y="262" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Daily Peak</text>
+  <text x="226" y="262" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10" font-weight="700">7–313/day</text>
+  <text x="38" y="302" fill="#fca5a5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Retired Playwright automation</text>
+  <text x="38" y="318" fill="#fca5a5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">due to brittle browser sessions.</text>
+
+  <!-- Card 2: v4-v5 -->
+  <rect x="256" y="74" width="218" height="270" rx="10" fill="#111a2c" stroke="#473a1e" stroke-width="1.2"/>
+  <rect x="256" y="74" width="218" height="28" rx="10" fill="#2a2210"/>
+  <text x="270" y="92" fill="#fcd34d" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">v4–v5 · SUPERSEDED</text>
+  <text x="270" y="122" fill="#e6edf7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700">Initial MCP Bus &amp; Arbiters</text>
+  <text x="270" y="138" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">Dec 14 – Dec 27, 2026</text>
+  <line x1="270" y1="150" x2="458" y2="150" stroke="#24324a" stroke-width="1"/>
+  <text x="270" y="170" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Medor Bus Non-Gen Wait</text>
+  <text x="458" y="170" text-anchor="end" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">77.6–80.1%</text>
+  <text x="270" y="185" fill="#64748b" font-family="ui-monospace, monospace" font-size="8.5">(Dec 14–17; n=1,791 matched)</text>
+  <text x="270" y="210" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Peak 409 Contention</text>
+  <text x="458" y="210" text-anchor="end" fill="#f87171" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">4.85% (2,606)</text>
+  <text x="270" y="236" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">CAPTCHAs</text>
+  <text x="458" y="236" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0</text>
+  <text x="270" y="262" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Daily Peak</text>
+  <text x="458" y="262" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">3,641/day</text>
+  <text x="270" y="302" fill="#fcd34d" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Eliminated CAPTCHAs, but exposed</text>
+  <text x="270" y="318" fill="#fcd34d" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">pacer/queue wall &amp; 409 claim races.</text>
+
+  <!-- Card 3: v6 -->
+  <rect x="488" y="74" width="218" height="270" rx="10" fill="#111a2c" stroke="#1e3a5f" stroke-width="1.2"/>
+  <rect x="488" y="74" width="218" height="28" rx="10" fill="#11243d"/>
+  <text x="502" y="92" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">v6 · DEC 28–30</text>
+  <text x="502" y="122" fill="#e6edf7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700">Fair-Share &amp; Stagger</text>
+  <text x="502" y="138" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">Dec 28 – Dec 30, 2026</text>
+  <line x1="502" y1="150" x2="690" y2="150" stroke="#24324a" stroke-width="1"/>
+  <text x="502" y="170" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Gateway 409 Floor</text>
+  <text x="690" y="170" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0.08% (18× drop)</text>
+  <text x="502" y="198" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Peak MCP Calls/Day</text>
+  <text x="690" y="198" text-anchor="end" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">81,484/day</text>
+  <text x="502" y="226" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Active Worker Slots</text>
+  <text x="690" y="226" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">33 slots</text>
+  <text x="502" y="254" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Shift Task Errors</text>
+  <text x="690" y="254" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0 / 4,675</text>
+  <text x="502" y="302" fill="#7dd3fc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Fixed 409 cliff; legacy queue=0</text>
+  <text x="502" y="318" fill="#7dd3fc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">blindspot remained until v7.</text>
+
+  <!-- Card 4: v7 -->
+  <rect x="720" y="74" width="216" height="270" rx="10" fill="#0f2027" stroke="#22c55e" stroke-width="1.5"/>
+  <rect x="720" y="74" width="216" height="28" rx="10" fill="#133425"/>
+  <text x="734" y="92" fill="#86efac" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">v7 · CURRENT LIVE</text>
+  <text x="734" y="122" fill="#e6edf7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700">4× Fan-Out &amp; Honest Load</text>
+  <text x="734" y="138" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">Dec 31, 2026 – Jan 1, 2027</text>
+  <line x1="734" y1="150" x2="922" y2="150" stroke="#1e4635" stroke-width="1"/>
+  <text x="734" y="170" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Peak 4× Fan-Out TPS</text>
+  <text x="922" y="170" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">504.1 tok/s</text>
+  <text x="734" y="198" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Daily Peak Dispatches</text>
+  <text x="922" y="198" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">4,533/day</text>
+  <text x="734" y="226" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Live Replay (Old → New)</text>
+  <text x="922" y="226" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10" font-weight="700">0 → 12 queued</text>
+  <text x="734" y="254" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Projection Contract</text>
+  <text x="922" y="254" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10" font-weight="700">7/7 · LEAKS=0</text>
+  <text x="734" y="302" fill="#86efac" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Verified on 226 MB live DB replay</text>
+  <text x="734" y="318" fill="#86efac" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">&amp; 43 XYZ campaigns (8,327 runs).</text>
+</svg>

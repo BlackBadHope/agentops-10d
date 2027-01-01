@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="c2-title c2-desc">
+  <title id="c2-title">MCP Gateway Volume vs HTTP 409 Contention Rate Collapse (Dec 14 to Dec 31, 2026)</title>
+  <desc id="c2-desc">Daily MCP gateway calls peaked at 81,484 while HTTP 409 conflict rate collapsed 18x from 4.85% on Dec 25 to 0.08% on Dec 30 after fair-share stagger.</desc>
+  <defs>
+    <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="420" rx="12" fill="#080f1d" stroke="#1e2d45" stroke-width="1"/>
+  <text x="24" y="30" fill="#e6edf7" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">The Dec 28 Conflict Collapse: 840,297 MCP Calls · 409 Rate Cut 18× · 0 CAPTCHAs</text>
+  <text x="24" y="49" fill="#8ba0be" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">Full 24h UTC days (Dec 14–31, 2026) · Left axis: daily gateway calls · Right axis: HTTP 409 claim contention %</text>
+  <rect x="640" y="18" width="12" height="12" rx="2" fill="url(#gBlue)"/>
+  <text x="658" y="28" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="11">MCP calls / day</text>
+  <line x1="775" y1="24" x2="795" y2="24" stroke="#f87171" stroke-width="2.5"/>
+  <circle cx="785" cy="24" r="3" fill="#f87171"/>
+  <text x="801" y="28" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="11">HTTP 409 rate %</text>
+  <line x1="68" y1="354.0" x2="904" y2="354.0" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="358.0" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">0k</text>
+  <line x1="68" y1="292.7" x2="904" y2="292.7" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="296.7" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">20k</text>
+  <line x1="68" y1="231.3" x2="904" y2="231.3" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="235.3" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">40k</text>
+  <line x1="68" y1="170.0" x2="904" y2="170.0" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="174.0" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">60k</text>
+  <line x1="68" y1="108.7" x2="904" y2="108.7" stroke="#162338" stroke-width="1"/>
+  <text x="58" y="112.7" text-anchor="end" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">80k</text>
+  <text x="914" y="358.0" fill="#f87171" font-family="ui-monospace, monospace" font-size="10.5">0%</text>
+  <text x="914" y="307.8" fill="#f87171" font-family="ui-monospace, monospace" font-size="10.5">1%</text>
+  <text x="914" y="257.6" fill="#f87171" font-family="ui-monospace, monospace" font-size="10.5">2%</text>
+  <text x="914" y="207.5" fill="#f87171" font-family="ui-monospace, monospace" font-size="10.5">3%</text>
+  <text x="914" y="157.3" fill="#f87171" font-family="ui-monospace, monospace" font-size="10.5">4%</text>
+  <text x="914" y="107.1" fill="#f87171" font-family="ui-monospace, monospace" font-size="10.5">5%</text>
+  <rect x="718.2" y="78" width="185.8" height="276" fill="#10b981" fill-opacity="0.06"/>
+  <line x1="718.2" y1="68" x2="718.2" y2="354" stroke="#10b981" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="724.2" y="65" fill="#10b981" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">v6.0 Fair-Share Stagger Live (−94% 409s)</text>
+  <rect x="77.8" y="308.1" width="26.9" height="45.9" rx="3" fill="url(#gBlue)"/>
+  <text x="91.2" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-14</text>
+  <rect x="124.2" y="302.7" width="26.9" height="51.3" rx="3" fill="url(#gBlue)"/>
+  <rect x="170.6" y="245.2" width="26.9" height="108.8" rx="3" fill="url(#gBlue)"/>
+  <text x="184.1" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-16</text>
+  <rect x="217.1" y="159.2" width="26.9" height="194.8" rx="3" fill="url(#gBlue)"/>
+  <rect x="263.5" y="288.0" width="26.9" height="66.0" rx="3" fill="url(#gBlue)"/>
+  <text x="277.0" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-18</text>
+  <rect x="310.0" y="300.6" width="26.9" height="53.4" rx="3" fill="url(#gBlue)"/>
+  <rect x="356.4" y="298.3" width="26.9" height="55.7" rx="3" fill="url(#gBlue)"/>
+  <text x="369.9" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-20</text>
+  <rect x="402.9" y="254.2" width="26.9" height="99.8" rx="3" fill="url(#gBlue)"/>
+  <rect x="449.3" y="255.6" width="26.9" height="98.4" rx="3" fill="url(#gBlue)"/>
+  <text x="462.8" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-22</text>
+  <rect x="495.8" y="288.2" width="26.9" height="65.8" rx="3" fill="url(#gBlue)"/>
+  <rect x="542.2" y="164.6" width="26.9" height="189.4" rx="3" fill="url(#gBlue)"/>
+  <text x="555.7" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-24</text>
+  <rect x="588.6" y="189.3" width="26.9" height="164.7" rx="3" fill="url(#gBlue)"/>
+  <rect x="635.1" y="172.8" width="26.9" height="181.2" rx="3" fill="url(#gBlue)"/>
+  <text x="648.6" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-26</text>
+  <rect x="681.5" y="168.6" width="26.9" height="185.4" rx="3" fill="url(#gBlue)"/>
+  <rect x="728.0" y="159.3" width="26.9" height="194.7" rx="3" fill="url(#gBlue)"/>
+  <text x="741.4" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-28</text>
+  <rect x="774.4" y="104.1" width="26.9" height="249.9" rx="3" fill="url(#gBlue)"/>
+  <text x="787.9" y="98.1" text-anchor="middle" fill="#3b82f6" font-family="ui-monospace, monospace" font-size="10" font-weight="700">81.5k peak</text>
+  <rect x="820.9" y="158.9" width="26.9" height="195.1" rx="3" fill="url(#gBlue)"/>
+  <text x="834.3" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-30</text>
+  <rect x="867.3" y="138.5" width="26.9" height="215.5" rx="3" fill="url(#gBlue)"/>
+  <text x="880.8" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-31</text>
+  <polyline fill="none" stroke="#f87171" stroke-width="2.6" points="91.2,248.3 137.7,224.2 184.1,256.8 230.6,187.4 277.0,307.2 323.4,324.3 369.9,304.5 416.3,209.2 462.8,197.2 509.2,255.5 555.7,142.5 602.1,110.5 648.6,178.2 695.0,197.1 741.4,341.0 787.9,340.4 834.3,349.9 880.8,344.1"/>
+  <circle cx="91.2" cy="248.3" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="137.7" cy="224.2" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="184.1" cy="256.8" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="230.6" cy="187.4" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="277.0" cy="307.2" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="323.4" cy="324.3" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="369.9" cy="304.5" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="416.3" cy="209.2" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="462.8" cy="197.2" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="509.2" cy="255.5" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="555.7" cy="142.5" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="602.1" cy="110.5" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <text x="602.1" y="101.5" text-anchor="middle" fill="#f87171" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">4.85% (2,606)</text>
+  <circle cx="648.6" cy="178.2" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="695.0" cy="197.1" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="741.4" cy="341.0" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <text x="753.4" y="331.0" text-anchor="start" fill="#10b981" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0.26% (164)</text>
+  <circle cx="787.9" cy="340.4" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <circle cx="834.3" cy="349.9" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <text x="834.3" y="339.9" text-anchor="middle" fill="#10b981" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0.08% (52)</text>
+  <circle cx="880.8" cy="344.1" r="3.6" fill="#080f1d" stroke="#f87171" stroke-width="2.2"/>
+  <text x="68" y="406" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">Source: 21 rotated MCP gateway JSONL audit logs (Dec 6 – Jan 1, 840,297 total calls, 0 CAPTCHA triggers)</text>
+</svg>

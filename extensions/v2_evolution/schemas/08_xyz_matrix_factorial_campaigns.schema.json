@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentOps v2 XYZ Matrix Factorial Campaigns Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "campaign_hash",
+    "domain_group",
+    "day_start_utc",
+    "day_end_utc",
+    "total_eval_rows",
+    "live_direct_rows",
+    "error_rows",
+    "drift_events",
+    "pareto_frontier_count",
+    "pareto_hypervolume",
+    "cliffs_detected",
+    "blind_redteam_waves"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "enum": [
+        "agentops.v2.xyz_campaign_summary.v1"
+      ]
+    },
+    "campaign_hash": {
+      "type": "string",
+      "pattern": "^xyz_[a-f0-9]{12}$"
+    },
+    "domain_group": {
+      "type": "string",
+      "enum": [
+        "swarm_throughput_and_routing",
+        "telemetry_and_public_truth",
+        "convergence_and_meta_opt",
+        "guardrails_and_reliability",
+        "domain_workload_optimization"
+      ]
+    },
+    "day_start_utc": {
+      "type": "string",
+      "pattern": "^202[67]-\\d{2}-\\d{2}$"
+    },
+    "day_end_utc": {
+      "type": "string",
+      "pattern": "^202[67]-\\d{2}-\\d{2}$"
+    },
+    "total_eval_rows": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "live_direct_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "error_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "drift_events": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "pareto_frontier_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "pareto_hypervolume": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "cliffs_detected": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "blind_redteam_waves": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

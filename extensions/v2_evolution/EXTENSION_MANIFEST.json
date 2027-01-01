@@ -1,0 +1,55 @@
+{
+  "schema": "agentops-10d.v2_evolution_extension.v1",
+  "base_dataset": "AgentOps-10D v1.1.0 (immutable Zenodo Concept DOI 10.5281/zenodo.25316448)",
+  "window_utc": {
+    "start": "2026-12-06",
+    "end": "2027-01-01"
+  },
+  "total_extension_rows": 213,
+  "split_row_counts": {
+    "07_multiweek_fleet_daily_rollup.jsonl": 27,
+    "08_xyz_matrix_factorial_campaigns.jsonl": 42,
+    "09_honest_telemetry_ablation_144.jsonl": 144
+  },
+  "files": {
+    "07_multiweek_fleet_daily_rollup.jsonl": {
+      "bytes": 20310,
+      "sha256": "d81586734b5882f6b441e1a19785f91821f5aa073c351c9ab1235c0f3d6bb863",
+      "rows": 27
+    },
+    "08_xyz_matrix_factorial_campaigns.jsonl": {
+      "bytes": 16152,
+      "sha256": "f145e9a1c83f179ab3b54fe276649f99aafbe357c56da637e65efc0bbc951fc3",
+      "rows": 42
+    },
+    "09_honest_telemetry_ablation_144.jsonl": {
+      "bytes": 57724,
+      "sha256": "9b121e35197a7283fb98dc370ee9c8e7e93c067e019a9c380ae46114d1a4dd1d",
+      "rows": 144
+    },
+    "charts/chart-409-cliff-collapse.svg": {
+      "bytes": 9265,
+      "sha256": "46aab6f38097aef1f7c02f5fbb00985e62e1ffc83d362be6c7fba56df10f9868"
+    },
+    "charts/chart-dispatches-evolution.svg": {
+      "bytes": 11156,
+      "sha256": "b4bc67780bba2858779f41d44a58d4757f8a238dff97b90923f90bb137ec90cc"
+    },
+    "charts/chart-legacy-to-v7-progression.svg": {
+      "bytes": 9610,
+      "sha256": "8691a94ec0130064df22652353908db2fcc4864221e4e18b1f587f5a8343a6ab"
+    },
+    "schemas/07_multiweek_fleet_daily_rollup.schema.json": {
+      "bytes": 3427,
+      "sha256": "69826caec9f5844dfc9806fcc1ac479648d567b3cbbacae08455ea97de467868"
+    },
+    "schemas/08_xyz_matrix_factorial_campaigns.schema.json": {
+      "bytes": 1917,
+      "sha256": "86bc2c5856b214299a883803d9c32c2c60478260af7f2cceb91fc986f4f13548"
+    },
+    "schemas/09_honest_telemetry_ablation_144.schema.json": {
+      "bytes": 2528,
+      "sha256": "3ada1dcbbc34ae5d167cd96b08a40fa0e273c6af96d6a1e2974baba2f1bb9f04"
+    }
+  }
+}

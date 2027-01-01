@@ -1,0 +1,38 @@
+{
+  "schema": "ns.dispatch.manifest.v1",
+  "run_tag": "synth_run_pre_01",
+  "utc": "2026-12-10T08:15:00Z",
+  "role": "arbiter",
+  "output_mode": "audit",
+  "paused_captcha": {"paused": false, "count": 0},
+  "account_pacer": {"throttled": false, "waited_s": 0.0},
+  "workers": [
+    {
+      "id": "w_pre_1",
+      "backend": "web_browser",
+      "host": "127.0.0.1",
+      "model": "gemini-4-neon",
+      "ok": true,
+      "schema_ok": true,
+      "elapsed_s": 18.5,
+      "gen_s": 6.2,
+      "pacer_wait_s": 2.0,
+      "singleflight_wait_s": 0.0,
+      "overhead_s": 1.1,
+      "reply_chars": 1240
+    },
+    {
+      "id": "w_pre_2",
+      "backend": "web_browser",
+      "host": "127.0.0.1",
+      "model": "gemini-4-hydrogen",
+      "ok": false,
+      "schema_ok": false,
+      "elapsed_s": 12.0,
+      "gen_s": null,
+      "pacer_wait_s": 0.0,
+      "singleflight_wait_s": 0.0,
+      "reply_chars": 0
+    }
+  ]
+}

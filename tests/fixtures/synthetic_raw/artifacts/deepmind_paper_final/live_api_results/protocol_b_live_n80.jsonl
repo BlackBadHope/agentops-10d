@@ -1,0 +1,2 @@
+{"domain_id": "DOM_SYNTH_NET", "arm": "A", "incident_id": "PB-1", "ok": true, "nmls_pass": true, "latency_ms": 850.0, "input_tokens": 420, "cached_tokens": 0, "output_tokens": 80, "thought_tokens": 40, "usd": 0.0018, "http_429": 0, "card_used": "ARCH_AUDITOR::DOM_SYNTH_NET"}
+{"domain_id": "DOM_SYNTH_SEC", "arm": "O", "incident_id": "PB-2", "ok": true, "nmls_pass": true, "latency_ms": 620.0, "input_tokens": 390, "cached_tokens": 0, "output_tokens": 45, "thought_tokens": 20, "usd": 0.0012, "http_429": 0, "card_used": "ARCH_AUDITOR::DOM_SYNTH_SEC"}

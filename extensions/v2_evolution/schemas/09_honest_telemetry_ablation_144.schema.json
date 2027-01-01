@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentOps v2 Honest Multi-Layer Telemetry Factorial Ablation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "seq",
+    "day_utc",
+    "stage",
+    "category_id",
+    "replicate",
+    "x1_visibility_level",
+    "x2_tail_metrics_level",
+    "x3_opsec_gate_level",
+    "provenance",
+    "status",
+    "load_visibility_recall",
+    "opsec_zero_leak_pass",
+    "snapshot_latency_ms",
+    "payload_bytes"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "enum": [
+        "agentops.v2.honest_telemetry_ablation.v1"
+      ]
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "day_utc": {
+      "type": "string",
+      "pattern": "^202[67]-\\d{2}-\\d{2}$"
+    },
+    "stage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category_id": {
+      "type": "string",
+      "enum": [
+        "Cat-1",
+        "Cat-2",
+        "Cat-3"
+      ]
+    },
+    "replicate": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "x1_visibility_level": {
+      "type": "string",
+      "enum": [
+        "0",
+        "A",
+        "B"
+      ]
+    },
+    "x2_tail_metrics_level": {
+      "type": "string",
+      "enum": [
+        "0",
+        "A"
+      ]
+    },
+    "x3_opsec_gate_level": {
+      "type": "string",
+      "enum": [
+        "0",
+        "A",
+        "B"
+      ]
+    },
+    "provenance": {
+      "type": "string",
+      "enum": [
+        "LIVE_DIRECT"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok"
+      ]
+    },
+    "load_visibility_recall": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Fraction of 7 required projection signals covered on the synthetic contract fixture (0.0=0/7, 0.8571=6/7, 1.0=7/7)."
+    },
+    "opsec_zero_leak_pass": {
+      "type": "number",
+      "enum": [
+        0.0,
+        1.0
+      ]
+    },
+    "snapshot_latency_ms": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "payload_bytes": {
+      "type": "number",
+      "minimum": 1.0
+    }
+  },
+  "description": "144-run synthetic-fixture Projection Completeness & OPSEC Contract Ablation verifying that the v7 telemetry projection emits all 7 target load signals within <=540 B and blocks raw PII/path fields (LEAKS=0). Field load_visibility_recall measures contract completeness across the 7 required schema signals on the controlled fixture (NOT a live old-vs-new A/B recall benchmark)."
+}

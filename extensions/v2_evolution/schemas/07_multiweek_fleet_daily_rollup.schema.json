@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentOps v2 Multi-Week Daily Fleet Rollup",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "day_utc",
+    "architecture_era",
+    "is_partial_utc_day",
+    "mcp_gateway_calls",
+    "mcp_http_409_conflicts",
+    "mcp_http_409_rate_pct",
+    "mcp_captcha_triggers",
+    "bus_ledger_events",
+    "bus_dispatches",
+    "bus_replies",
+    "completed_shifts",
+    "shift_tasks_replied",
+    "shift_task_errors",
+    "por_passes",
+    "por_fails",
+    "por_pass_rate_pct",
+    "shift_green_pct",
+    "unique_active_worker_slots",
+    "median_shift_uptime_min",
+    "arbiter_decisions",
+    "guardrail_evaluations",
+    "guardrail_hard_blocks",
+    "guardrail_p50_ms",
+    "xyz_campaigns_completed",
+    "xyz_eval_rows",
+    "xyz_live_direct_rows"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "enum": [
+        "agentops.v2.daily_fleet_rollup.v1"
+      ]
+    },
+    "day_utc": {
+      "type": "string",
+      "pattern": "^202[67]-\\d{2}-\\d{2}$"
+    },
+    "architecture_era": {
+      "type": "string",
+      "enum": [
+        "legacy_v3_browser_queue",
+        "v4_mcp_only_persistent_bus",
+        "v5_arbiter_guards_multislot",
+        "v6_fairshare_stagger",
+        "v7_fanout_zerocopy_xyz"
+      ]
+    },
+    "is_partial_utc_day": {
+      "type": "boolean"
+    },
+    "mcp_gateway_calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mcp_http_409_conflicts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mcp_http_409_rate_pct": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0
+    },
+    "mcp_captcha_triggers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bus_ledger_events": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bus_dispatches": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bus_replies": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "completed_shifts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "shift_tasks_replied": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "shift_task_errors": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "por_passes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "por_fails": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "por_pass_rate_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0,
+      "maximum": 100.0
+    },
+    "shift_green_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0,
+      "maximum": 100.0
+    },
+    "unique_active_worker_slots": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "median_shift_uptime_min": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0
+    },
+    "arbiter_decisions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "guardrail_evaluations": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "guardrail_hard_blocks": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "guardrail_p50_ms": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0
+    },
+    "xyz_campaigns_completed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "xyz_eval_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "xyz_live_direct_rows": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"utc": "2026-12-14T15:00:00Z", "model": "local/Qwen3-4B-Base", "family": "alibaba-qwen", "condition": "default", "task": "synth_t3", "modules": [], "ok": true, "elapsed_s": 2.9, "score_100": 77.2, "reply_chars": 380, "prompt_chars": 190, "finish_reason": "stop"}

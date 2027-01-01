@@ -1,0 +1,68 @@
+{
+  "schema": "agentops-10d.quota_boundary_observations.v1",
+  "observation_captured_utc": "2026-12-17T01:56:00Z",
+  "subscription_tier": "google_ai_ultra_250usd_month",
+  "extra_usage_enabled": false,
+  "extra_usage_spend_usd": 0.0,
+  "windows": [
+    {
+      "window_name": "current_5h_rolling",
+      "window_start_utc": "2026-12-17T01:44:00Z",
+      "elapsed_minutes": 12.0,
+      "ui_reported_pct": 1,
+      "integer_rounding_interval_pct": [
+        0.5,
+        1.49
+      ],
+      "relative_rounding_uncertainty_pct": 50.0,
+      "matched_manifest_runs": 1,
+      "matched_manifest_ok_workers": 7,
+      "measured_reply_files": 37,
+      "measured_reply_chars": 202383,
+      "estimated_visible_tokens_millions": 0.28,
+      "api_equivalent_corridor_usd": [
+        1.7,
+        3.5
+      ]
+    },
+    {
+      "window_name": "weekly_7d_rolling",
+      "window_start_utc": "2026-12-15T14:44:00Z",
+      "elapsed_hours": 35.2,
+      "ui_reported_pct": 5,
+      "integer_rounding_interval_pct": [
+        4.5,
+        5.49
+      ],
+      "relative_rounding_uncertainty_pct": 10.0,
+      "matched_manifest_runs": 198,
+      "matched_manifest_tasks": 1769,
+      "matched_manifest_ok_workers": 1311,
+      "matched_medor_ok": 1295,
+      "matched_web_ok": 16,
+      "parallel_wave_wall_hours": 55.64,
+      "measured_prompts_count": 1552,
+      "measured_prompts_avg_chars": 20804,
+      "measured_prompts_median_chars": 22878,
+      "measured_prompts_total_chars": 32288490,
+      "measured_reply_files": 1532,
+      "measured_reply_chars": 9096384,
+      "api_equivalent_floor_0x_thinking_usd": 74.46,
+      "api_equivalent_realistic_1_5x_to_2_0x_thinking_usd": [
+        144.63,
+        168.02
+      ],
+      "reference_api_pricing_per_1m_tokens_usd": {
+        "input": 3.0,
+        "output_and_thinking": 18.0
+      }
+    }
+  ],
+  "methodological_caveats": [
+    "single_vs_multi_account_attribution_unverified_due_to_secret_boundary",
+    "web_ultra_pool_separate_from_ide_agent_quota_pool",
+    "integer_percentage_ui_quantization_error",
+    "non_linear_burst_and_dynamic_rate_limits_prevent_naive_20x_linear_extrapolation",
+    "tokenizer_chars_per_token_3_5_and_hidden_thinking_multiplier_uncertainty"
+  ]
+}

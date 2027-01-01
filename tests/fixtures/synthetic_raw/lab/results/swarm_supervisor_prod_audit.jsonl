@@ -1,0 +1,1 @@
+{"utc": "2026-12-11T14:00:00Z", "ms": 4.1, "action": "ALLOW", "severity": "NONE", "flags": [], "mode": "ROUTE", "tier_used": "tier0_fast", "escalate_opus": false, "board_cid_prefix": "synth_board_01", "seq": 1, "is_test": false}

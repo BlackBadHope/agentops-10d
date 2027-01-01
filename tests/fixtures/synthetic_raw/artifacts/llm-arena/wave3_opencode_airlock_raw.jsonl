@@ -1,0 +1,1 @@
+{"utc": "2026-12-09T10:00:00Z", "model": "qwen3.8-max", "family": "Alibaba-Qwen", "condition": "C1_MEM_ONLY", "task": "synth_t1", "modules": ["memory_gate"], "ok": true, "elapsed_s": 4.2, "score_100": 84.5, "reply_chars": 520, "prompt_chars": 210, "airlock": {"zero_leak_verified": true, "pii_replaced": 1, "secrets_dropped": 0, "leak_violations": 0}, "finish_reason": "stop"}
